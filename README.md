@@ -10,8 +10,8 @@ canvas.
     about/index.html      the written version: every entry with its figures
     404.html              styled not-found page
     resume.pdf            the web resume, linked from the hero and the header
-    scripts/resume_web.tex   its source: the IR general variant from the Sandbox,
-                             phone number removed because this one is public
+    scripts/resume_web.tex   its source: the IR general variant from the Sandbox
+    scripts/build_web_resume.py  rebuilds that source from the Sandbox copy
     robots.txt            allows crawling, points at the sitemap
     sitemap.xml           home, about, and every project page
     shared/site.css       design tokens and components
@@ -52,12 +52,24 @@ Sandbox repository, `applications/ir-general/`, with the phone number removed, b
 not the same as a sheet handed across a table. Location, email, residency and
 the links are unchanged.
 
-To refresh it after the Sandbox variant changes, copy
-`applications/ir-general/Joshua_Resume_Irgeneral.tex`, delete the phone
-number and the separator after it from the contact line, render with pdflatex,
-and check the result: one page, no phone in the text layer, and under 5% glued
-tokens when extracted at the default word tolerance, which is what an untuned
-parser sees.
+To refresh it after the Sandbox variant changes, run
+`python scripts/build_web_resume.py`, then render `scripts/resume_web.tex` with
+pdflatex and copy the result to `resume.pdf`. The script makes two changes to
+the Sandbox copy and nothing else:
+
+1. it removes the phone number from the contact line, because this page is
+   public and a crawler can read it
+2. it moves EDUCATION above WORK EXPERIENCE, his call, because a reader who
+   lands here from the portfolio is looking at a student
+
+It asserts that the set of content lines is identical before and after the
+move, so the reorder can never quietly become an edit. Check the rendered file
+afterwards: one page, no phone in the text layer, and under 5% glued tokens at
+the default word tolerance, which is what an untuned parser sees.
+
+Note that the application resumes in the Sandbox keep education last, on the
+grounds that some scanners treat everything above the work history as a header
+block. That ordering is deliberate there and this file is the exception.
 
 ## Running the checks
 
