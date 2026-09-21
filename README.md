@@ -10,7 +10,7 @@ canvas.
     about/index.html      the written version: every entry with its figures
     404.html              styled not-found page
     resume.pdf            the web resume, linked from the hero and the header
-    scripts/resume_web.tex   its source: the semiconductor general variant,
+    scripts/resume_web.tex   its source: the general variant from the Sandbox,
                              phone number removed because this one is public
     robots.txt            allows crawling, points at the sitemap
     sitemap.xml           home, about, and every project page
@@ -47,13 +47,13 @@ No number on this site is invented to fill a gap.
 
 ## The resume on this site
 
-`resume.pdf` is the semiconductor general variant from the Resume Sandbox
-repository with the phone number removed, because a page a crawler can read is
+`resume.pdf` is the general variant from the Resume Sandbox repository,
+`applications/general/`, with the phone number removed, because a page a crawler can read is
 not the same as a sheet handed across a table. Location, email, residency and
 the links are unchanged.
 
 To refresh it after the Sandbox variant changes, copy
-`applications/semi-general/Joshua_Resume_Semigeneral.tex`, delete the phone
+`applications/general/Joshua_Resume_General.tex`, delete the phone
 number and the separator after it from the contact line, render with pdflatex,
 and check the result: one page, no phone in the text layer, and under 5% glued
 tokens when extracted at the default word tolerance, which is what an untuned

@@ -1,20 +1,28 @@
-% General page for the Purdue semiconductor fair, Sep 22.
+% THE GENERAL PAGE. Rebuilt 2026-09-17 at his request.
 % 
-% WHAT IT IS FOR, in his words: he registered late and goes in at 12, so he
-% expects long lines everywhere. If he finds a short line at a company with no
-% tailored page, this is the page he hands over.
+% WHY IT MATTERS MORE THAN ANY COMPANY PAGE. This is what he hands to a
+% company nobody planned for, and the unplanned tables are producing the
+% results. Elveo, the best conversation of the Boilermaker Circuit and the
+% likeliest interview, got the old general page. So did SMC America, the other
+% conversation he rates as likely to convert, and so did Ghafari. Three
+% surprises, two live leads, one document.
 % 
-% THESIS: he designs RTL and takes it to silicon, and he has built and
-% debugged the hardware on the other side of the interface.
+% The old page was a default rather than a design. This one is designed.
 % 
-% BUILT FOR BOTH HALVES OF THE ROOM. A semiconductor fair is chip companies
-% and equipment companies, and they buy different things. SoCET carries the
-% silicon argument across two entries, and TASA and Lunabotics carry the board
-% and bench argument that an equipment company reads. Neither is buried.
+% THESIS: he designs hardware and then proves it works.
 % 
-% This is the page that has to work on a company nobody researched, which is
-% how Elveo and SMC America happened. Treat it as a first class page and not
-% as a leftover.
+% Every thread appears once and each one is load bearing. The satellite
+% bench board is design, firmware, a link and a test campaign. SoCET is
+% silicon. Lunabotics is power and hand build. ECE 20007 is analog and
+% conversion. Nothing here is filler and nothing repeats another entry's
+% point.
+% 
+% SOCET IS ON IT PERMANENTLY, his rule of 2026-09-17. It is the biggest name
+% at Purdue ECE and this is the page most likely to be read by a Purdue ECE
+% recruiter who was not expecting him.
+% 
+% WHEN TO USE IT: any table with no tailored page. When a company turns out
+% to be a real match, the tailored page follows in the follow up message.
 \documentclass[11pt]{article}
 
 \usepackage[top=0.4in,bottom=0.4in,left=0.5in,right=0.5in]{geometry}
@@ -51,7 +59,7 @@
 \begin{center}
     {\LARGE\bfseries Hsin Ya Lin}\\[3pt]
     Dublin, California \,\textbar\, \href{mailto:lin2082@purdue.edu}{lin2082@purdue.edu} \,\textbar\, US Permanent Resident\\[2pt]
-    LinkedIn: \href{https://www.linkedin.com/in/hsin-ya-lin-70349826a}{www.linkedin.com/in/hsin-ya-lin-70349826a} \,\textbar\, GitHub: \href{https://joshua-hsinya-lin.github.io}{joshua-hsinya-lin.github.io}
+    Portfolio: \href{https://joshua-hsinya-lin.github.io}{joshua-hsinya-lin.github.io} \,\textbar\, GitHub: \href{https://github.com/Joshua-HsinYa-Lin}{github.com/Joshua-HsinYa-Lin} \,\textbar\, \href{https://www.linkedin.com/in/hsin-ya-lin-70349826a}{linkedin.com/in/hsin-ya-lin-70349826a}
 \end{center}
 
 
@@ -59,19 +67,14 @@
 
 \entry{Satellite Electronics Intern}{Taiwan Space Agency}{Jul 2026 to Aug 2026}
 \begin{itemize}
-    \item Verified the RS422 link byte by byte by decoding captured wire traffic against an independent implementation, establishing 7 protocol facts that had been assumed and diagnosing 4 firmware defects including memory corruption behind a reboot loop. % cite: tasa-04
-    \item Wrote roughly 9,000 lines of real time C and C++ firmware for that board, and cut combined communication and motor latency from 727ms to 263ms. % cite: tasa-04, tasa-05
     \item Designed the satellite reaction wheel test board in KiCad and built it, integrating an ESP32-S3 microcontroller, a 9 axis IMU over I2C, an RS422 transceiver and a DC-DC buck converter with hardware and software safety interlocks. % cite: tasa-03
+    \item Wrote roughly 9,000 lines of real time C and C++ firmware for that board, and cut combined communication and motor latency from 727ms to 263ms. % cite: tasa-04, tasa-05
+    \item Verified the RS422 link byte by byte by decoding captured wire traffic against an independent implementation, establishing 7 protocol facts that had been assumed and diagnosing 4 firmware defects including memory corruption behind a reboot loop. % cite: tasa-04
+    \item Ran a six stage gated bring-up and flew auto generated control code on target through a real IMU and four reaction wheels across 65 test flights on an air bearing stage. % cite: tasa-05
 \end{itemize}
 
 
 \section{RESEARCH}
-
-\entry{Digital Design and Verification}{Purdue SoCET RISC-V SoC Team}{Aug 2026 to Present}
-\begin{itemize}
-    \item Designing the SPI controller in SystemVerilog that reads an inertial sensor into a RISC-V system on chip, on a team building its own on-chip data bus with memory mapped IO after evaluating and rejecting an existing one. % cite: socet-04, socet-05
-    \item Moving quaternion state estimation out of software and into a hardware Kalman filter accelerator on the same die, checked against a golden model and profiled on cycle count, power and area against a software-only baseline on the same RISC-V core. % cite: socet-05
-\end{itemize}
 
 \entry{Digital Design and Verification}{Purdue SoCET Matrix Coprocessor Team}{Jan 2026 to May 2026}
 \begin{itemize}
@@ -88,6 +91,12 @@
     \item Laid the board out for fabrication, hand assembled and micro soldered 50+ components onto it, diagnosed voltage and thermal variances during bench test, and integrated it into the rover power distribution system. % cite: luna-02, luna-04
 \end{itemize}
 
+\entry{Power Electronics Design Projects}{Purdue ECE 20007}{Jan 2026 to May 2026}
+\begin{itemize}
+    \item Designed and built an adjustable DC-DC boost converter stepping a 5V input to a 5V to 30V range, sizing the switching duty cycle from the boost transfer function rather than tuning it empirically, and added a PMOS output ceiling limiter that holds the rail under no load and under a shorted load. % cite: ece20007-01
+    \item Designed a three band analog audio equalizer with active RC filters, op amp buffers placed to remove loading between the filter and volume stages, and a power amplifier stage driving over 400mW into a speaker. % cite: ece20007-02
+\end{itemize}
+
 
 \section{EDUCATION}
 
@@ -99,12 +108,11 @@ GPA: 3.98 / 4.0; Dean's List (2 semesters) \& Semester Honors (2 semesters)\par
 \section{SKILLS}
 
 \begin{itemize}
-    \item Languages: SystemVerilog, Verilog, C, C++, Python, MATLAB, Assembly, shell scripting, Linux/Unix, Git
-    \item Silicon: RTL design and verification, FSM and datapath, module level testbenches, functional simulation, waveform analysis, signal tracing, golden model comparison, logic synthesis, place and route, timing closure, standard cell layout, FPGA prototyping, RTL to GDS
-    \item SoC: RISC-V, hardware accelerator design, on-chip bus design, memory mapped IO, memory map partitioning, cycle count, power and area profiling against a software baseline
+    \item Languages: C, C++, MATLAB, Python, SystemVerilog, Assembly, shell scripting, Linux/Unix, Git
+    \item Hardware: schematic through PCB layout and assembly in KiCad and Altium, micro soldering, surface mount rework, harness crimping, DC-DC buck and boost conversion, battery sensing and protection, active RC filters and op amp stages
     \item Embedded: bare metal C and C++ real time firmware, microcontroller bring-up, ESP32-S3 and MSP430, peripheral and sensor drivers, safety interlocks, SPI, I2C, UART, RS422, CAN bus, byte level protocol verification against captured wire traffic
-    \item Hardware and bench: schematic through PCB layout and assembly in KiCad and Altium, micro soldering, surface mount rework, DC-DC buck and boost conversion, battery protection, analog filters and amplifiers, hardware in the loop testing, parameter identification from captured data, oscilloscope, logic analyzer, spectrum analyzer, LTspice
-    \item Tools: Cadence Virtuoso, Yosys, QuestaSim, ModelSim, SimVision, Icarus Verilog, GTKWave, gdb, MATLAB and Simulink, MATLAB Coder, PyTorch, KiCad, Altium, LTspice
+    \item Digital: RTL design and verification in SystemVerilog, FSM and datapath, module level testbenches, memory mapped IO, RISC-V, hardware accelerator design, FPGA prototyping, logic synthesis through standard cell layout, RTL to GDS flow
+    \item Systems and control: attitude determination and control, quaternion control, state estimation, Kalman filtering, 6 DoF rigid body dynamics, model based design with generated code verified against its model, six stage gated bring-up, hardware in the loop testing, parameter identification from captured data, oscilloscope, logic analyzer, LTspice
 \end{itemize}
 
 \end{document}
