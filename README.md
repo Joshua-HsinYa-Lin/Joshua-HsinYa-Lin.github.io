@@ -59,17 +59,16 @@ the Sandbox copy and nothing else:
 
 1. it removes the phone number from the contact line, because this page is
    public and a crawler can read it
-2. it moves EDUCATION above WORK EXPERIENCE, his call, because a reader who
-   lands here from the portfolio is looking at a student
+2. it moves EDUCATION above WORK EXPERIENCE, which is where it belongs
 
 It asserts that the set of content lines is identical before and after the
 move, so the reorder can never quietly become an edit. Check the rendered file
 afterwards: one page, no phone in the text layer, and under 5% glued tokens at
 the default word tolerance, which is what an untuned parser sees.
 
-Note that the application resumes in the Sandbox keep education last, on the
-grounds that some scanners treat everything above the work history as a header
-block. That ordering is deliberate there and this file is the exception.
+Education first, then work experience. That is the order on every resume, not
+a special case for this one. The Sandbox source currently emits it lower down,
+which is the only reason the build script has to move it.
 
 ## Running the checks
 
