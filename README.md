@@ -4,8 +4,16 @@ Live at [joshua-hsinya-lin.github.io](https://joshua-hsinya-lin.github.io). Stat
 site, no build step, no dependencies. Every interactive is plain JavaScript on a
 canvas.
 
+Working on this repository with an AI assistant, whichever one: read
+[HANDOFF.md](HANDOFF.md) first. It carries the decisions that are not safe to
+reverse, and points at [PRIVACY.md](PRIVACY.md) for what is public on purpose
+and [INJECTION.md](INJECTION.md) for how untrusted text is handled.
+
 ## Layout
 
+    HANDOFF.md            read first: the decisions that are not safe to reverse
+    PRIVACY.md            what is public on purpose, and what never becomes public
+    INJECTION.md          untrusted text: where it enters, and the three controls
     index.html            home page: hero, scannable facts, project cards
     about/index.html      the written version: every entry with its figures
     404.html              styled not-found page
@@ -54,17 +62,24 @@ the links are unchanged.
 
 To refresh it after the Sandbox variant changes, run
 `python scripts/build_web_resume.py`, then render `scripts/resume_web.tex` with
-pdflatex and copy the result to `resume.pdf`. The script makes two changes to
+pdflatex and copy the result to `resume.pdf`. The script makes three changes to
 the Sandbox copy and nothing else:
 
 1. it removes the phone number from the contact line, because this page is
-   public and a crawler can read it
+   public and a crawler can read it. It matches the number by shape rather than
+   spelling it out, so this script does not republish what it exists to remove
 2. it moves EDUCATION above WORK EXPERIENCE, which is where it belongs
+3. it adds `\usepackage[T1]{fontenc}`. Without it, `\textbar` under `mathptmx`
+   renders as a clean pipe and extracts as a pipe followed by U+2190, so a
+   parser reads the entry line as one field and has to guess the employer
 
 It asserts that the set of content lines is identical before and after the
 move, so the reorder can never quietly become an edit. Check the rendered file
-afterwards: one page, no phone in the text layer, and under 5% glued tokens at
-the default word tolerance, which is what an untuned parser sees.
+afterwards: one page, no phone in the text layer, under 5% glued tokens at the
+default word tolerance, and every entry resolving to a title and an
+organization under `scripts/parse_check.py` in the Sandbox repository. The last
+of those is not optional; the copy live on 2026-09-23 lost the employer on four
+of six entries, including Taiwan Space Agency, and looked perfect on screen.
 
 Education first, then work experience. That is the order on every resume, not
 a special case for this one. The Sandbox source currently emits it lower down,
