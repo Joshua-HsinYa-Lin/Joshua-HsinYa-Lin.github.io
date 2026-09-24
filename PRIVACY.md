@@ -141,16 +141,29 @@ Deleting something from a file does not delete it from the repository. Every
 commit on `main` is readable by anyone, forever, and GitHub serves the full
 history.
 
-This is not hypothetical here. The script that removes his phone number from the
-public resume matched the number as a literal string, so the number it exists to
-delete was published in plain text in the script. Fixed on 2026-09-23 to match
-by shape instead, but the earlier commits still contain it and always will
-unless the history is rewritten.
+This is not hypothetical here. His phone number was published twice: in the
+first `resume.pdf` committed, and in the script written to strip it from the
+resume, which matched the number as a literal string and so contained it. The
+script was changed on 2026-09-23 to match by shape.
 
-If he wants it gone from the history, that is a filter-repo pass and a force
-push, and both are his to run. If he decides it is not worth it, the reasoning
-is that the number was already on forty-five paper resumes handed to strangers;
-the only new exposure is to automated scrapers.
+**The history was rewritten on 2026-09-24, at his instruction.**
+`git filter-repo --sensitive-data-removal --no-fetch` replaced the literal in
+every old file and swapped that first `resume.pdf` for the next version
+committed, which never had the number. Verified the same day: the current files
+are byte-identical to before, all 29 commits and their messages are kept, and
+neither any file nor any PDF text layer in any commit contains the number. Every
+commit from the first changed one onward has a new hash, so the rewrite reached
+GitHub as a force push, which he ran.
+
+`--no-fetch` is deliberate. Without it, that mode fetches everything from GitHub
+as a mirror and discards local commits that were not pushed yet, and it signs
+in with his key to do it. GitHub held only `main`, with no tags, pull requests or
+forks, so the local rewrite covered everything there was.
+
+What a force push does not reach: GitHub can keep serving old commits by their
+old hashes from cached views until GitHub Support purges them, and any clone
+made before the rewrite still holds the old history. Such a clone is thrown away
+and cloned again, never pushed.
 
 The rule for anything after this: nothing sensitive enters a file in this
 repository, not even temporarily, not even in a comment, not even in a script
