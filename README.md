@@ -14,7 +14,7 @@ and [INJECTION.md](INJECTION.md) for how untrusted text is handled.
     HANDOFF.md            read first: the decisions that are not safe to reverse
     PRIVACY.md            what is public on purpose, and what never becomes public
     INJECTION.md          untrusted text: where it enters, and the three controls
-    index.html            home page: hero, scannable facts, project cards
+    index.html            home page: hero, scannable facts, project cards, contact form
     about/index.html      the written version: every entry with its figures
     404.html              styled not-found page
     resume.pdf            the web resume, linked from the hero and the header
@@ -24,13 +24,16 @@ and [INJECTION.md](INJECTION.md) for how untrusted text is handled.
     sitemap.xml           home, about, and every project page
     shared/site.css       design tokens and components
     shared/site.js        canvas, animation loop, plotter, accessible controls
+    shared/intro.js       the home page's opening animation: a board powering up
     projects/manifest.js  one entry per project: slug, title, preview function
     projects/index.html   redirect, so a typed folder URL never shows a listing
     projects/<slug>/      one folder per project, self contained
         index.html        the page, with its own script inline
         *.png *.jpg       its images
-    scripts/check_site.mjs   links, manifest sync, sitemap, ids, alt text, meta
-    scripts/check_a11y.mjs   contrast, accessible names, focus and motion rules
+    scripts/check_site.mjs   links, manifest sync, sitemap, ids, alt text, meta,
+                             local scripts only, form target, no phone numbers
+    scripts/check_a11y.mjs   contrast, accessible names, form labels, focus and
+                             motion rules
 
 ## The three categories, and why they are labeled
 
@@ -130,7 +133,8 @@ canvas rather than only inside it.
 
 Animation respects `prefers-reduced-motion`. Under that setting every loop draws
 a single static frame, and a button appears in the header to start motion for
-anyone who wants it.
+anyone who wants it. The opening animation on the home page does not play at
+all under that setting.
 
 ## Boundaries
 

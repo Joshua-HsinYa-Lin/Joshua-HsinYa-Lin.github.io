@@ -21,13 +21,18 @@ than a page a crawler summarizes: city and state, and US Permanent Resident.
 
 **Not published anywhere on the site:** his phone number.
 
+**In the contact form's markup:** the same Purdue email, as the address the
+relay forwards to. It is already public in eight other places, so the form adds
+no new exposure.
+
 ## Why the email stays
 
 It is scrapeable, in plain text, seven times over, and that is the correct
 trade. A recruiter who opens the portfolio at eleven at night has to be able to
-reach him without a form. The same address is on every resume he has handed
-across a table this season. Removing it from the site protects nothing that is
-not already out, and costs the one thing the site is for.
+reach him in one tap, and plenty of people will not fill in a form. The same
+address is on every resume he has handed across a table this season. Removing
+it from the site protects nothing that is not already out, and costs the one
+thing the site is for.
 
 This is a decision, not an oversight. Do not "fix" it, and do not replace it
 with an image or an obfuscation script that breaks click-to-mail on a phone.
@@ -43,6 +48,44 @@ survives.
 Residency stays, on the PDF, on purpose. A hardware engineer told him directly
 that putting it on the page was the right call, because it saves both sides the
 time when a role turns out to be citizenship-gated.
+
+## The contact form collects other people's data
+
+Added 2026-09-24 at his request, for recruiters who have interest. It is the
+first thing on the site that handles data belonging to someone other than him,
+so it is built to hold as little as possible.
+
+**What it asks for.** Name, email, company, an optional role or team, and a
+message. Nothing else, and no field is there for tracking.
+
+**Where it goes.** Straight from the visitor's browser to FormSubmit, a free
+form relay, which emails it to his Purdue address. The site stores nothing:
+there is no database, no log, and no copy in either repository. FormSubmit does
+see every submission in transit, and that is the cost of a form on a static
+site. The note under the form says so, in one line, where the visitor reads it
+before sending.
+
+**What it never becomes.** A submission is private correspondence. It never goes
+into this repository, a public file, a commit message or a page, and a
+recruiter who writes through the form is never named on the site. This is the
+same rule as the one below about naming people, applied to people who wrote to
+him.
+
+**Why FormSubmit and not a service with an account.** It needs no account and
+no key. He activates it once by clicking the confirmation link FormSubmit emails
+him after the first submission, and there is nothing for him to maintain. Any
+other relay would need an account created in his name, which no assistant does.
+If he ever wants to switch, the action URL in `index.html`, the endpoint in its
+script, `FORM_TARGETS` in `check_site.mjs` and this section change together.
+
+**Two quiet spam filters, and no captcha on the normal path.** A field hidden
+from people that bots fill in, and a submission sooner after page load than a
+person could fill four fields. Either one gets a fake success and nothing is
+sent. With scripts off, FormSubmit's own reCAPTCHA page applies.
+
+**When the relay fails**, including before he has activated it, the visitor is
+handed a prefilled email with their message in it rather than an error, so what
+they typed is never lost.
 
 ## What never becomes public
 
@@ -119,7 +162,8 @@ Four questions, in order.
 
 Is every fact on the new page already public at this level of detail, or does it
 come from the fact bank at resume level? Does it name anyone other than him?
-Does it contain a contact route other than the email and the two profile links?
+Does it contain a contact route other than the email, the two profile links and
+the contact form?
 Would he be comfortable with a recruiter, a professor and a competitor reading
 it, since all three can?
 

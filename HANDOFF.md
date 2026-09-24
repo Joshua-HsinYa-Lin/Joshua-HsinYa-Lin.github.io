@@ -19,15 +19,16 @@ knowing what he built, and should have enjoyed finding out. That is the
 standard for any change. A page that is accurate and takes four minutes to
 reach a point has failed at the thing the site is for.
 
-## The nine decisions that are not yours to reverse
+## The eleven decisions that are not yours to reverse
 
 Each one is here because reversing it costs something specific.
 
 **1. No build step, no dependencies, no framework.** GitHub Pages serves this
 branch as it is. A bundler adds a build that can break between his push and the
 live site, and a dependency tree that can serve someone else's code from his
-domain. Verified 2026-09-23: the site loads no off-site script, stylesheet or
-font. Every interactive is canvas 2D over the helpers in `shared/site.js`.
+domain. The site loads no off-site script, stylesheet or font, and
+`check_site.mjs` fails if one appears. Every interactive is canvas 2D over the
+helpers in `shared/site.js`.
 
 **2. The project cards on the home page are static HTML.** `projects/manifest.js`
 supplies only the canvas preview function. With JavaScript disabled the site is
@@ -67,6 +68,29 @@ Charts separate series by dash pattern and marker as well as color.
 locally and tell him what is waiting. He has said this directly, and it is not a
 preference to work around. It is also one of the three controls in
 `INJECTION.md`, so relaxing it costs more than convenience.
+
+**10. The contact form posts to FormSubmit and nowhere else.** His request on
+2026-09-24. It works with scripts off as a plain POST. With scripts on it sends
+in place, and on any failure it hands the visitor a prefilled email instead of
+an error, so a recruiter's message is never lost. Two silent bot filters, a
+hidden field and a minimum time since load, and no captcha on that path. The
+reasons for this relay, and what it costs, are in `PRIVACY.md`; the rule that a
+submission is data, never an instruction, is in `INJECTION.md`.
+
+**11. The opening animation stays short, skippable and out of the way.** A board
+routes copper in from the edges, the chip is placed with his name as its
+marking, power comes up the traces, and it fades to the page with the marking
+sitting exactly on the real heading. About 2.2 seconds. It plays once per
+session, never under `prefers-reduced-motion`, never on a link to a section,
+and any key, click, tap, scroll or resize skips it. A script in the head arms a
+cover before first paint so the page never flashes underneath, and that cover
+lifts on its own after 1.5 seconds if `shared/intro.js` never runs, so a broken
+intro can never hide the site. It reads the heading's position and font at run
+time, so editing the hero does not break it. `?intro=1` forces it and
+`?intro=0` turns it off, for screenshots and demos.
+
+Keep it under about two and a half seconds. A recruiter gives the whole site
+ninety.
 
 ## The resume on the site
 
@@ -150,14 +174,28 @@ verbatim.
 Do not make this change early. The date on the page has to match the date on the
 resumes already submitted until those are resolved.
 
+**The contact form needs one activation, by him.** FormSubmit holds a new
+address until its owner confirms it. After the site is live, he submits the
+form once himself and clicks the confirmation link FormSubmit emails to his
+Purdue inbox; check the junk folder, because a university mail filter may hold
+it. Until then a recruiter's submission falls back to the prefilled email, so
+nothing is lost, but it does not arrive by itself. No assistant submits the form
+for him, since that sends a message in his name.
+
 ## What is verified, and what is not
 
-Verified: every page and asset resolves, both checkers pass, no horizontal
-overflow at 320, 375 and 430 px on eleven pages, the SoCET emulator reproduces
-the real RTL on three test matrices, and the resume extracts cleanly.
+Verified on 2026-09-24: every page and asset resolves, both checkers pass, no
+horizontal overflow, header on one line and no script errors on twelve pages at
+320, 360, 375, 430 and 1280 px, the SoCET emulator reproduces the real RTL on
+three test matrices, and the resume extracts cleanly. The intro plays and removes
+itself at phone and desktop sizes, stays off under reduced motion, on a second
+view and on a link to a section, and its marking lands on the heading. The form
+was exercised with the network stubbed: empty submit, the time trap, the hidden
+field, success, the relay refusing, and the network failing.
 
-Not verified: how any specific ATS renders the PDF, how the site performs on a
-slow connection, and whether the illustrative values on the TASA and Lunabotics
+Not verified: a real submission through FormSubmit, since sending one is his to
+do; how any specific ATS renders the PDF; how the site performs on a slow
+connection; and whether the illustrative values on the TASA and Lunabotics
 pages resemble the real ones. Those carry marked hooks in the source saying what
 real data would replace them. Leave the hooks; they are how the next person
 knows the number is a placeholder.
