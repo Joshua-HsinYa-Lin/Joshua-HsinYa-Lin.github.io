@@ -231,8 +231,8 @@
       <textarea id="cf-message" name="message" maxlength="4000" required></textarea>
     </div>
     <div class="trap" aria-hidden="true">
-      <label for="cf-website">Leave this empty</label>
-      <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      <label for="cf-hp">Leave this empty</label>
+      <input id="cf-hp" name="hp_check" type="text" tabindex="-1" autocomplete="off">
     </div>
     <input type="hidden" name="_subject" value="Portfolio contact">
     <input type="hidden" name="_template" value="table">
@@ -301,7 +301,14 @@ Site.ready(function () {
    With scripts on it sends in place, and if the relay fails for any reason
    the visitor is handed a prefilled email instead, so nothing typed is lost.
    Two bot filters, both silent: a field people never see, and a submission
-   sooner after page load than a person could fill four fields. */
+   sooner after page load than a person could fill four fields. The trap field
+   has a name no autofill profile carries, because a filled trap reports
+   success and drops the message.
+
+   FormSubmit refuses, with success "false", in two cases worth naming on the
+   page: an address nobody has activated yet, and a page opened as a file
+   rather than from the site, which sends no Referer. Its reason is also
+   written to the console. */
 Site.ready(function () {
   const form = document.getElementById('contact-form');
   if (!form || !window.fetch) return;
@@ -318,7 +325,7 @@ Site.ready(function () {
     status.textContent = text;
     status.classList.toggle('err', !!isError);
   }
-  function fallback(d) {
+  function fallback(d, reason) {
     const lines = [d.message, '', d.name, d.company];
     if (d.role) lines.push(d.role);
     const href = 'mailto:' + TO +
@@ -327,7 +334,10 @@ Site.ready(function () {
     const a = document.createElement('a');
     a.href = href;
     a.textContent = 'open it as an email to me';
-    say('That did not go through. Your message is still in the form; you can ', true);
+    let why = 'That did not go through.';
+    if (/activat/i.test(reason)) why = 'This form is waiting for a one-time confirmation, so nothing was sent yet.';
+    else if (/web server/i.test(reason)) why = 'This form only sends from the live site, not from a copy opened as a file.';
+    say(why + ' Your message is still in the form; you can ', true);
     status.append(a, ' instead.');
   }
 
@@ -341,7 +351,7 @@ Site.ready(function () {
       role: val('cf-role'),
       message: val('cf-message')
     };
-    if (val('cf-website') || Date.now() - opened < 3000) {
+    if (val('cf-hp') || Date.now() - opened < 3000) {
       form.reset();
       say('Sent. Thank you for reaching out.', false);
       return;
@@ -369,12 +379,14 @@ Site.ready(function () {
       })
       .then(function (res) {
         const good = res.ok && (res.j.success === true || res.j.success === 'true');
-        if (!good) throw new Error('relay refused');
+        if (!good) throw new Error(String(res.j.message || 'relay refused, HTTP ok=' + res.ok));
         form.reset();
         say('Sent. Thank you for reaching out.', false);
       })
-      .catch(function () {
-        fallback(d);
+      .catch(function (err) {
+        const reason = err && err.message ? err.message : String(err);
+        if (window.console) console.warn('Contact form relay: ' + reason);
+        fallback(d, reason);
       })
       .then(function () {
         clearTimeout(timer);

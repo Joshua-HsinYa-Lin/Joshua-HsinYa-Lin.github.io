@@ -158,29 +158,44 @@ design, because of decision 2 above, and `check_site.mjs` fails if they drift.
 
 ## Pending, and dated
 
-**The graduation date changes to May 2028 in mid-October 2026**, his call on
-2026-09-22. It is senior standing by credit and it is what will actually be
-true. The timing is deliberate: it waits on decisions in progress, so that
-nothing on the site contradicts a document already in front of someone.
+**The site's graduation date changes to May 2028 around mid-October 2026**,
+his words on 2026-09-24. It is senior standing by credit and it is what will
+actually be true. Applications sent since 2026-09-24 already say May 2028. The
+site keeps December 2028 until then on the same schedule as his LinkedIn,
+because both are public pages that an employer still deciding on a December
+2028 resume can see. The mismatch is chosen. Do not raise it and do not switch
+early. The reasoning, and which decisions it waits on, are in the private
+repository's `CLAUDE.md`; none of that belongs in this public file.
 
-The private repository lists the places to change and does not list this site,
-which is the gap worth closing on the day. Here it is seven strings across two
-files: `index.html` at the facts chip and in the about paragraph, and
-`about/index.html` in the description, the og and twitter descriptions, the
-byline and the body. `resume.pdf` follows automatically once the source variant
-changes, because the build script copies the contact and education blocks
-verbatim.
+On the day, seven strings across two files: `index.html` at the facts chip and
+in the about paragraph, and `about/index.html` in the meta description, the og
+and twitter descriptions, the byline and the body.
+`grep -rn "December 2028" --include=*.html .` lists all seven.
 
-Do not make this change early. The date on the page has to match the date on the
-resumes already submitted until those are resolved.
+**`resume.pdf` will not follow on its own.** It is built from the Industrial
+Roundtable page in the private repository, and a page that has been sent is kept
+as the record of what was sent and never rebuilt, so that source says December
+2028 permanently. On the day, `scripts/build_web_resume.py` needs a fourth
+transform that replaces `expected December 2028` with `expected May 2028` and
+asserts it matched exactly once. Then rebuild, run `parse_check.py`, and look
+at the page.
 
-**The contact form needs one activation, by him.** FormSubmit holds a new
-address until its owner confirms it. After the site is live, he submits the
-form once himself and clicks the confirmation link FormSubmit emails to his
-Purdue inbox; check the junk folder, because a university mail filter may hold
-it. Until then a recruiter's submission falls back to the prefilled email, so
-nothing is lost, but it does not arrive by itself. No assistant submits the form
-for him, since that sends a message in his name.
+**The contact form discards everything until he activates it.** Until the
+address is confirmed, FormSubmit answers every submission with
+`success: "false"` and "This form needs Activation. We've sent you an email
+containing an 'Activate Form' link", and keeps nothing. Checked 2026-09-24
+against a public report of the same failure,
+https://github.com/Design-of-Man/elite/pull/21, which also found that a request
+with no Referer gets "open this page through a web server" instead. That is what
+a copy of `index.html` opened as a file sends, and it triggers no activation
+email, so test only from https://joshua-hsinya-lin.github.io.
+
+He submits once from the live site, finds the "Activate Form" email in his
+Purdue inbox (check junk, since a university filter may hold it), and clicks it.
+The next submission should say "Sent." The page names which of these cases it
+hit, and writes FormSubmit's exact reply to the browser console. Until then a
+recruiter's submission falls back to the prefilled email, so nothing is lost.
+No assistant submits the form for him, since that sends a message in his name.
 
 ## What is verified, and what is not
 
@@ -191,7 +206,14 @@ three test matrices, and the resume extracts cleanly. The intro plays and remove
 itself at phone and desktop sizes, stays off under reduced motion, on a second
 view and on a link to a section, and its marking lands on the heading. The form
 was exercised with the network stubbed: empty submit, the time trap, the hidden
-field, success, the relay refusing, and the network failing.
+field, success, the relay refusing for activation and for a file copy, and the
+network failing.
+
+After his push on 2026-09-24 the live site was checked directly: the deployed
+commit matched, all 48 served files were byte-identical to it, no served file
+contained anything phone-shaped, the live resume parsed with every entry intact,
+and the intro played over the real network at phone and desktop sizes. FormSubmit
+answered the browser's CORS preflight for this origin.
 
 Not verified: a real submission through FormSubmit, since sending one is his to
 do; how any specific ATS renders the PDF; how the site performs on a slow
