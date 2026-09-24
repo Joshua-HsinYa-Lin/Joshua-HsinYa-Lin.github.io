@@ -9,6 +9,10 @@
      - every img has alt text
      - every canvas is either labeled or explicitly decorative
      - head carries a title, a description and a canonical URL
+     - every script and stylesheet is local, never loaded from another site
+     - every form posts over HTTPS to the one relay PRIVACY.md names
+   And for every text file in the repository:
+     - nothing shaped like a phone number
    Exit code 1 on any failure. */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
@@ -109,6 +113,54 @@ for (const p of pages) {
 for (const p of pages) {
   const html = read(p);
   if (/résumé|resumé/i.test(html)) fail(p + ' uses an accented spelling of resume');
+}
+
+/* No code from anyone else's server. Every script and stylesheet is a file
+   in this repository, so nothing can change what runs on his domain except
+   a commit he pushes. */
+for (const p of pages) {
+  const html = read(p);
+  for (const m of html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)) {
+    if (/^(https?:)?\/\//.test(m[1])) fail(p + ' loads a script from off the site: ' + m[1]);
+    else pass(p + ' script is local: ' + m[1]);
+  }
+  for (const m of html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)) {
+    if (/^(https?:)?\/\//.test(m[1])) fail(p + ' loads a stylesheet from off the site: ' + m[1]);
+  }
+}
+
+/* A form sends what a visitor types to a third party, so the only allowed
+   destination is the relay PRIVACY.md names, over HTTPS. */
+const FORM_TARGETS = [/^https:\/\/formsubmit\.co\//];
+for (const p of pages) {
+  for (const m of read(p).matchAll(/<form\b[^>]*>/g)) {
+    const action = (m[0].match(/\saction="([^"]*)"/) || [])[1] || '';
+    if (!FORM_TARGETS.some((re) => re.test(action))) fail(p + ' has a form posting somewhere not on the list: ' + (action || '(no action)'));
+    else pass(p + ' form posts to ' + action);
+  }
+}
+
+/* Nothing phone-shaped anywhere in the repository. The number was once
+   published inside the script that exists to remove it, so this reads every
+   text file, not only the pages. The PDF is checked by build_web_resume.py,
+   because its text is compressed and needs a parser to read. */
+const TEXT = /\.(html|js|mjs|css|md|py|tex|xml|txt|json|svg)$/i;
+const PHONE = /\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b/;
+function walk(dir, out) {
+  for (const name of readdirSync(dir)) {
+    if (name === '.git' || name === 'node_modules') continue;
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) walk(full, out);
+    else if (TEXT.test(name)) out.push(full);
+  }
+  return out;
+}
+for (const file of walk(ROOT, [])) {
+  const rel = file.slice(ROOT.length + 1).replace(/\\/g, '/');
+  const lines = readFileSync(file, 'utf8').split('\n');
+  const hit = lines.findIndex((l) => PHONE.test(l));
+  if (hit >= 0) fail(rel + ':' + (hit + 1) + ' contains a phone-shaped number');
+  else pass(rel + ' has no phone-shaped number');
 }
 
 console.log('\npages: ' + pages.length + ', manifest slugs: ' + slugs.length + ', checks passed: ' + checks + ', failures: ' + failures);

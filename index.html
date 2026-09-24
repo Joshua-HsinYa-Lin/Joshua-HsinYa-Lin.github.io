@@ -16,8 +16,32 @@
 <meta name="twitter:description" content="Projects you can operate: reaction wheel control, an FPGA coprocessor, a battery protection board, a boost converter.">
 <meta name="twitter:image" content="https://joshua-hsinya-lin.github.io/profile.jpg">
 <link rel="stylesheet" href="shared/site.css">
+<script>
+/* Arms the opening animation before first paint, so the page never flashes
+   underneath it. shared/intro.js takes over from here; if that file never
+   runs, the cover lifts by itself after 1.5 s. Skipped for reduced motion,
+   for a link to a section, and after the first view in a session.
+   ?intro=0 turns it off and ?intro=1 forces it, for screenshots and demos. */
+(function () {
+  try {
+    const q = location.search;
+    if (/[?&]intro=0/.test(q)) return;
+    if (!/[?&]intro=1/.test(q)) {
+      if (location.hash) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (sessionStorage.getItem('jl-intro')) return;
+    }
+    document.documentElement.classList.add('intro');
+    window.introCover = setTimeout(function () {
+      document.documentElement.classList.remove('intro');
+      window.introExpired = true;
+    }, 1500);
+  } catch (e) {}
+})();
+</script>
 <script src="shared/site.js"></script>
 <script src="projects/manifest.js"></script>
+<script src="shared/intro.js" defer></script>
 <style>
 .upcoming-head { margin-top: 2.4rem; }
 .upcoming-head h2 { font-size: 1.1rem; }
@@ -177,6 +201,46 @@
   <p>Schematic capture and PCB layout in KiCad and Altium, board assembly and bring-up, embedded C and C++ on microcontrollers, SystemVerilog from RTL through layout, and the MATLAB and Python modeling behind the control and signal work. Looking for Summer 2027 internships in hardware, embedded, and digital design. Outside the lab I do triathlon.</p>
   <p><a href="about/index.html">Full resume and project index</a></p>
 </section>
+
+<section id="contact" class="contact">
+  <h2>Contact</h2>
+  <p>Recruiting for a Summer 2027 internship, or want to ask about any of this work? Leave a note here and it goes straight to my inbox.</p>
+  <form id="contact-form" action="https://formsubmit.co/lin2082@purdue.edu" method="POST">
+    <div class="pair">
+      <div>
+        <label for="cf-name">Name</label>
+        <input id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required>
+      </div>
+      <div>
+        <label for="cf-email">Email</label>
+        <input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+      </div>
+    </div>
+    <div class="pair">
+      <div>
+        <label for="cf-company">Company</label>
+        <input id="cf-company" name="company" type="text" autocomplete="organization" maxlength="160" required>
+      </div>
+      <div>
+        <label for="cf-role">Role or team <span class="opt">(optional)</span></label>
+        <input id="cf-role" name="role" type="text" autocomplete="off" maxlength="160">
+      </div>
+    </div>
+    <div>
+      <label for="cf-message">Message</label>
+      <textarea id="cf-message" name="message" maxlength="4000" required></textarea>
+    </div>
+    <div class="trap" aria-hidden="true">
+      <label for="cf-website">Leave this empty</label>
+      <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <input type="hidden" name="_subject" value="Portfolio contact">
+    <input type="hidden" name="_template" value="table">
+    <button class="send" type="submit">Send</button>
+    <p class="status" role="status"></p>
+    <p class="fine">Sent through FormSubmit, a form relay, to my Purdue inbox. Nothing you type is stored on this site. Prefer email? <a href="mailto:lin2082@purdue.edu">lin2082@purdue.edu</a></p>
+  </form>
+</section>
 </main>
 
 <footer class="site-footer"></footer>
@@ -227,6 +291,95 @@ Site.ready(function () {
       }
     });
     loop.start();
+  });
+});
+</script>
+
+<script>
+/* The contact form posts to FormSubmit, which relays it to email. With
+   scripts off it still works as a plain POST through FormSubmit's own pages.
+   With scripts on it sends in place, and if the relay fails for any reason
+   the visitor is handed a prefilled email instead, so nothing typed is lost.
+   Two bot filters, both silent: a field people never see, and a submission
+   sooner after page load than a person could fill four fields. */
+Site.ready(function () {
+  const form = document.getElementById('contact-form');
+  if (!form || !window.fetch) return;
+  const TO = 'lin2082@purdue.edu';
+  const ENDPOINT = 'https://formsubmit.co/ajax/' + TO;
+  const status = form.querySelector('.status');
+  const send = form.querySelector('.send');
+  const opened = Date.now();
+
+  function val(id) {
+    return document.getElementById(id).value.trim();
+  }
+  function say(text, isError) {
+    status.textContent = text;
+    status.classList.toggle('err', !!isError);
+  }
+  function fallback(d) {
+    const lines = [d.message, '', d.name, d.company];
+    if (d.role) lines.push(d.role);
+    const href = 'mailto:' + TO +
+      '?subject=' + encodeURIComponent('Portfolio contact from ' + d.company) +
+      '&body=' + encodeURIComponent(lines.join('\n'));
+    const a = document.createElement('a');
+    a.href = href;
+    a.textContent = 'open it as an email to me';
+    say('That did not go through. Your message is still in the form; you can ', true);
+    status.append(a, ' instead.');
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const d = {
+      name: val('cf-name'),
+      email: val('cf-email'),
+      company: val('cf-company'),
+      role: val('cf-role'),
+      message: val('cf-message')
+    };
+    if (val('cf-website') || Date.now() - opened < 3000) {
+      form.reset();
+      say('Sent. Thank you for reaching out.', false);
+      return;
+    }
+    const payload = Object.assign({}, d, {
+      _subject: 'Portfolio contact from ' + d.company.replace(/[\r\n]+/g, ' '),
+      _template: 'table'
+    });
+    const ctrl = window.AbortController ? new AbortController() : null;
+    const timer = setTimeout(function () {
+      if (ctrl) ctrl.abort();
+    }, 12000);
+    send.disabled = true;
+    say('Sending...', false);
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    })
+      .then(function (r) {
+        return r.json()
+          .catch(function () { return {}; })
+          .then(function (j) { return { ok: r.ok, j: j }; });
+      })
+      .then(function (res) {
+        const good = res.ok && (res.j.success === true || res.j.success === 'true');
+        if (!good) throw new Error('relay refused');
+        form.reset();
+        say('Sent. Thank you for reaching out.', false);
+      })
+      .catch(function () {
+        fallback(d);
+      })
+      .then(function () {
+        clearTimeout(timer);
+        send.disabled = false;
+      });
   });
 });
 </script>

@@ -83,8 +83,9 @@
       '<div class="bar">' +
       '<a class="brand" href="' + home + '">Hsin Ya Lin</a>' +
       '<nav aria-label="Site">' +
-      '<a href="' + home + '#projects">Projects</a>' +
+      '<a class="hide-xs" href="' + home + '#projects">Projects</a>' +
       '<a href="' + rootPath + 'about/index.html">About</a>' +
+      '<a href="' + home + '#contact">Contact</a>' +
       '<a class="hide-sm" href="' + rootPath + 'resume.pdf">Resume</a>' +
       '<a class="hide-sm" href="https://github.com/Joshua-HsinYa-Lin" target="_blank" rel="noopener">GitHub</a>' +
       '<button class="motion" type="button" hidden></button>' +

@@ -56,11 +56,15 @@ const PAIRS = [
   ['light accent on page', light.accent, light.bg, 4.5],
   ['light text on accent', '#ffffff', light.accent, 4.5],
   ['light focus ring', light.focus, light.bg, 3],
+  ['light field border card', light.field, light.bg2, 3],
+  ['light field border fill', light.field, light.bg, 3],
   ['dark body text', dark.ink, dark.bg, 4.5],
   ['dark secondary text', dark.ink2, dark.bg, 4.5],
   ['dark muted text', dark.muted, dark.bg, 4.5],
   ['dark link', dark.link, dark.bg, 4.5],
   ['dark focus ring', dark.focus, dark.bg, 3],
+  ['dark field border card', dark.field, dark.bg2, 3],
+  ['dark field border fill', dark.field, dark.bg, 3],
   ['panel body text', light['panel-ink'], light.panel, 4.5],
   ['panel muted text', light['panel-muted'], light.panel, 4.5],
   ['panel amber readout', light.amber, light.panel, 4.5],
@@ -98,6 +102,16 @@ for (const p of pages) {
   for (const m of body.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
     const attrs = m[1], text = m[2].replace(/<[^>]+>/g, '').trim();
     if (!text && !/aria-label=/.test(attrs)) fail(p + ' has a button with no accessible name: ' + m[0].slice(0, 60));
+  }
+  /* A form control is named by a label pointing at its id, or by an ARIA
+     label. Placeholder text is not a name and does not count. */
+  const labelled = new Set([...body.matchAll(/<label\b[^>]*\sfor="([^"]+)"/g)].map((x) => x[1]));
+  for (const m of body.matchAll(/<(input|textarea|select)\b([^>]*)>/g)) {
+    const attrs = m[2];
+    if (/type="(hidden|submit|button)"/.test(attrs)) continue;
+    const idm = attrs.match(/\sid="([^"]+)"/);
+    const named = (idm && labelled.has(idm[1])) || /aria-label(ledby)?=/.test(attrs);
+    if (!named) fail(p + ' has a form control with no label: ' + m[0].slice(0, 70));
   }
   for (const m of body.matchAll(/<(div|span|li)\b([^>]*)\son(click|mouseenter)=/g)) {
     fail(p + ' attaches ' + m[3] + ' to a <' + m[1] + '>, which is not focusable');
