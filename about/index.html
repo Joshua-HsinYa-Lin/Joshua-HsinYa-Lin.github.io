@@ -104,7 +104,7 @@
     <li>Designed a main FSM sequencing input, matrix loading, operation select, calculation and output, with nested FSMs inside the arithmetic modules so a calculation runs across several clock cycles.</li>
     <li>Split memory three ways for the two operands and the result, and separated memory addressing from operation control across two interface layers passing operands, dimensions and results on a valid, ready and done handshake.</li>
     <li>Carried the design through an RTL-to-GDS flow: logic synthesis in Yosys, place and route, timing closure, and standard-cell layout in Virtuoso, with simulation in Icarus Verilog and waveform analysis in QuestaSim.</li>
-    <li>This semester: a RISC-V system on chip with a Kalman filter accelerator, targeted at an FPGA. My block is the SPI controller that reads the inertial sensor.</li>
+    <li>This semester: a team project building a RISC-V system on chip with a Kalman filter accelerator that moves quaternion attitude estimation out of software and into hardware. My block is the Kalman filter accelerator core, and I also verify the SPI controller that reads the inertial sensor. Verification is in progress, and the team plans to tape out the chip at the end of the semester.</li>
   </ul>
   <p class="more"><a href="../projects/socet/index.html">Interactive: a matrix coprocessor on an FPGA</a> · <a href="../projects/socet-soc/index.html">Interactive: a Kalman filter in hardware</a></p>
 </div>
@@ -174,7 +174,9 @@
 <div class="entry">
   <div class="entry-head"><span class="role">Low Noise Amplifier, Purdue IEEE Microwave</span><span class="date">Fall 2026, in progress</span></div>
   <ul>
-    <li>Joining the chapter's low-noise amplifier design this semester, in Altium Designer. Nothing claimed until there is a design and a measurement.</li>
+    <li>The team is building a 5.8 GHz radio-frequency front end for a synthetic aperture radar flown on a drone to image through clouds.</li>
+    <li>My part is the low noise amplifier board: I chose the amplifier chip, drew the schematic and laid out the board in Altium Designer, and worked on the link budget.</li>
+    <li>Co-author of the team's poster, "Radio-Frequency Front-End (RFFE) for Synthetic Aperture Radar (SAR) Operating at 5.8 GHz", presented at Purdue's 2026 Fall Undergraduate Research Expo on November 17, 2026.</li>
   </ul>
   <p class="more"><a href="../projects/lna/index.html">Why the first stage decides the noise</a></p>
 </div>

@@ -43,9 +43,9 @@
 <div class="kicker">Purdue SoCET · Chip Design Project · in progress</div>
 <h1>A Kalman filter in hardware</h1>
 <div class="when">Fall 2026 · West Lafayette, Indiana</div>
-<p class="lede">This semester the team is building a RISC-V system on chip on an FPGA: an RV32I core with the multiply extension, an on-chip bus of our own, SRAM, a UART back to a host, an SPI controller that reads a six-axis inertial sensor, and an accelerator that turns gyro and accelerometer samples into an attitude quaternion without the CPU touching the math. The question the chip exists to answer is what moving the filter into hardware buys, in cycles, power and area, against running it in software on the same core.</p>
-<div class="mine"><b>My block is the SPI controller</b> that reads the sensor. The team works so that every member knows every part, so this page walks the whole chip, and it is honest about which numbers are design budgets rather than measurements. Nothing here has been measured on silicon yet.</div>
-<div class="tags"><span>RISC-V</span><span>SystemVerilog</span><span>Kalman filter</span><span>Fixed point</span><span>SPI</span><span>UART</span><span>Memory mapped IO</span><span>FPGA</span></div>
+<p class="lede">This semester the team is building a RISC-V system on chip with a Kalman filter accelerator that moves quaternion attitude estimation out of software and into hardware: an RV32I core with the multiply extension, an on-chip bus of our own, SRAM, a UART back to a host, an SPI controller that reads a six-axis inertial sensor, and the accelerator, which turns gyro and accelerometer samples into an attitude quaternion without the CPU touching the math. The question the chip exists to answer is what moving the filter into hardware buys, in cycles, power and area, against running it in software on the same core.</p>
+<div class="mine"><b>My block is the Kalman filter accelerator core.</b> I also verify the SPI controller that reads the inertial sensor. Verification is in progress, and the team plans to tape out the chip at the end of the semester. The team works so that every member knows every part, so this page walks the whole chip, and it is honest about which numbers are design budgets rather than measurements. Nothing here has been measured on silicon yet.</div>
+<div class="tags"><span>RISC-V</span><span>SystemVerilog</span><span>Kalman filter</span><span>Fixed point</span><span>SPI</span><span>UART</span><span>Memory mapped IO</span><span>Verification</span></div>
 <p class="src kinds"><span class="kind model">Simulation</span> the Kalman demo, the descriptor walk and the fixed-point charts are computed from the design as specified. <span class="kind illustrative">Illustrative</span> the sensor noise, gains and thresholds you can move are typical values, not the tuned ones. Nothing on this page has been measured on silicon; cycle, power and area figures are design budgets and are labeled as such.</p>
 
 <section class="sub" id="kf">
@@ -110,12 +110,12 @@
 <div class="panel">
   <canvas id="chipcv" aria-label="System on chip block diagram"></canvas>
 </div>
-<p>The CPU runs a C program compiled for RISC-V. It configures the sensor over SPI, reads samples as they arrive, hands them to the accelerator through memory mapped registers, and streams the quaternion and bias out over UART to a host that compares them against a golden model. The same program with the filter in software gives the baseline the accelerator is measured against: cycle count per sample, and the power and area the block costs on the FPGA.</p>
+<p>The CPU runs a C program compiled for RISC-V. It configures the sensor over SPI, reads samples as they arrive, hands them to the accelerator through memory mapped registers, and streams the quaternion and bias out over UART to a host that compares them against a golden model. The same program with the filter in software gives the baseline the accelerator is measured against: cycle count per sample, and the power and area the block costs on the chip.</p>
 <p>The sensor is a six-axis part rather than a nine-axis one, and that was a decision rather than a default. Its noise is documented, which makes synthetic test data tractable; one device keeps the SPI controller to a single peripheral; and a magnetometer's zero gauss offset of around one gauss would swamp the heading over long timesteps for no gain in the quantity we are validating.</p>
 </section>
 
 <section class="sub" id="spi">
-<h2>My block: the SPI controller</h2>
+<h2>What I verify: the SPI controller</h2>
 <p>SPI is a four wire synchronous bus, and the whole design question for a controller is the two bits that define its mode: which clock level is idle and which edge samples data. The sensor uses mode 3, clock idle high and data sampled on the rising edge. The first thing that runs on real hardware is a read of the sensor's identity register, because one transaction proves wiring, polarity, bit order and chip select together. Pick a mode and read the byte off the wires.</p>
 <div class="panel">
   <canvas id="spicv" aria-label="SPI waveforms"></canvas>
@@ -128,7 +128,7 @@
 
 <section class="sub" id="status">
 <h2>Where it stands</h2>
-<p>Written: the accelerator RTL as a set of modules, the sequencer, address generator, multiply accumulate, Newton-Raphson divide unit, register files, scratchpads, bus interface and top level state machine; the microprogram; the specification these pages summarize; an assumption register that lists every assumption in the design with how to check it; and a verification plan for the UART, the SPI controller and the accelerator, written before the RTL so the RTL had something to be wrong against. Not yet: the measured comparison. Cycle, power and area numbers on this page are budgets from the spec, and they will be replaced by measurements when the chip runs.</p>
+<p>Written: the accelerator RTL as a set of modules, the sequencer, address generator, multiply accumulate, Newton-Raphson divide unit, register files, scratchpads, bus interface and top level state machine; the microprogram; the specification these pages summarize; an assumption register that lists every assumption in the design with how to check it; and a verification plan for the UART, the SPI controller and the accelerator, written before the RTL so the RTL had something to be wrong against. Verification is in progress, and the team plans to tape out the chip at the end of the semester. Not yet: the measured comparison. Cycle, power and area numbers on this page are budgets from the spec, and they will be replaced by measurements when the chip runs.</p>
 <div class="stats">
   <div class="stat"><b>6</b><span>error states: 3 attitude, 3 bias</span></div>
   <div class="stat"><b>21</b><span>covariance words instead of 36</span></div>
@@ -478,10 +478,10 @@
     c.textBaseline = 'middle';
     c.fillText('on-chip data bus · memory mapped IO', w * 0.42, busY);
     const top = [[w * 0.08, 'RISC-V CPU', 'RV32I + Zmmul'], [w * 0.30, 'SRAM', 'program + data'], [w * 0.52, 'UART', 'to host']];
-    const bot = [[w * 0.08, 'KF accelerator', 'attitude filter'], [w * 0.30, 'SPI controller', 'mode 3, my block'], [w * 0.52, 'config / status', 'registers']];
+    const bot = [[w * 0.08, 'KF accelerator', 'my block'], [w * 0.30, 'SPI controller', 'mode 3, I verify'], [w * 0.52, 'config / status', 'registers']];
     const bw = w * 0.19, bh = h * 0.22;
     top.forEach(function (b) { box(b[0], h * 0.08, bw, bh, b[1], b[2]); c.strokeStyle = '#3a4661'; c.lineWidth = 2; c.beginPath(); c.moveTo(b[0] + bw / 2, h * 0.08 + bh); c.lineTo(b[0] + bw / 2, busY - 9); c.stroke(); });
-    bot.forEach(function (b, i) { box(b[0], h * 0.66, bw, bh, b[1], b[2], i === 1 ? C.amber : (i === 0 ? C.green : null), i === 1 ? '#2a2410' : null); c.strokeStyle = '#3a4661'; c.lineWidth = 2; c.beginPath(); c.moveTo(b[0] + bw / 2, h * 0.66); c.lineTo(b[0] + bw / 2, busY + 9); c.stroke(); });
+    bot.forEach(function (b, i) { box(b[0], h * 0.66, bw, bh, b[1], b[2], i === 0 ? C.amber : (i === 1 ? C.green : null), i === 0 ? '#2a2410' : null); c.strokeStyle = '#3a4661'; c.lineWidth = 2; c.beginPath(); c.moveTo(b[0] + bw / 2, h * 0.66); c.lineTo(b[0] + bw / 2, busY + 9); c.stroke(); });
     box(w * 0.80, h * 0.62, w * 0.17, h * 0.3, 'IMU', '6 axis, SPI', C.cyan);
     c.strokeStyle = C.cyan; c.lineWidth = 2;
     c.beginPath(); c.moveTo(w * 0.30 + bw, h * 0.77); c.lineTo(w * 0.80, h * 0.77); c.stroke();
@@ -491,7 +491,7 @@
     c.fillStyle = C.muted;
     c.font = '10px ' + Site.mono();
     c.textAlign = 'left';
-    c.fillText('FPGA', w * 0.06, h * 0.97 - 4);
+    c.fillText('system on chip', w * 0.06, h * 0.97 - 4);
   }
   drawChip();
   chipcv.onresize = drawChip;

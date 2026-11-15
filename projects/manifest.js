@@ -349,8 +349,7 @@ window.PROJECTS = [
     slug: 'lna',
     title: 'A low-noise amplifier',
     when: 'Purdue IEEE · Fall 2026',
-    status: 'no design yet',
-    upcoming: true,
+    status: 'in progress',
     preview: function (ctx, w, h, t) {
       const y = h / 2;
       const n = 3;
