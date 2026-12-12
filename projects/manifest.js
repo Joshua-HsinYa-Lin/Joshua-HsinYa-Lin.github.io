@@ -38,7 +38,7 @@ window.PROJECTS = [
     slug: 'socet-soc',
     title: 'A Kalman filter in hardware',
     when: 'Purdue SoCET · Fall 2026',
-    status: 'in progress',
+    status: 'working on FPGA',
     _s: { est: 0, pts: [], rnd: null },
     preview: function (ctx, w, h, t) {
       const s = this._s;

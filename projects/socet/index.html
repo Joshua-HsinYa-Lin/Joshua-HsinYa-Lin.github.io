@@ -147,8 +147,8 @@
 </section>
 
 <section class="sub" id="riscv-sec">
-<h2>Now: a RISC-V system on chip</h2>
-<p>This semester the team is building a RISC-V system on chip with a Kalman filter accelerator, and my block is the Kalman filter accelerator core; I also verify the SPI controller that reads the inertial sensor. That work has <a href="../socet-soc/index.html">its own page</a>: a Kalman filter you can watch, the packed covariance, the descriptor machine that runs the filter over a single multiplier, and the SPI bus explorer.</p>
+<h2>Now: a Kalman filter chip</h2>
+<p>This semester the team built a chip that estimates 3D orientation with a hardware Kalman filter. I designed modules of the filter and brought the whole system up on an FPGA with a real sensor. That work has <a href="../socet-soc/index.html">its own page</a>: the bench, the SPI bus read by eye, a Kalman filter you can watch, and the passes the filter steps through on every sample.</p>
 </section>
 
 <p class="note">Source for the matrix coprocessor is public at <a href="https://github.com/Joshua-HsinYa-Lin/socet-matrix-calculator" target="_blank" rel="noopener">github.com/Joshua-HsinYa-Lin/socet-matrix-calculator</a>. The emulator on this page ports its control FSM, memory module and module handshakes; values are kept as plain integers so results read in decimal.</p>

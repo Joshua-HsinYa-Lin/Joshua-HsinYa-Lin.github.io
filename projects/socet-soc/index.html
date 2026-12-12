@@ -3,36 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RISC-V SoC with a Kalman Filter Accelerator, Purdue SoCET | Hsin Ya Lin</title>
-<meta name="description" content="A RISC-V system on chip with an attitude filter accelerator. Watch a Kalman filter fuse a gyro and an accelerometer, then see the filter become a straight line of descriptors over one multiplier.">
+<title>Kalman Filter Accelerator Chip, Purdue SoCET | Hsin Ya Lin</title>
+<meta name="description" content="A team chip that estimates 3D orientation with a hardware Kalman filter. I brought it up on an FPGA with a real IMU. Read the SPI bus by eye and watch the filter work.">
 <link rel="canonical" href="https://joshua-hsinya-lin.github.io/projects/socet-soc/index.html">
-<meta property="og:title" content="RISC-V SoC with a Kalman Filter Accelerator, Purdue SoCET">
-<meta property="og:description" content="A RISC-V system on chip with an attitude filter accelerator. Watch a Kalman filter fuse a gyro and an accelerometer, then see the filter become a straight line of descriptors over one multiplier.">
+<meta property="og:title" content="Kalman Filter Accelerator Chip, Purdue SoCET">
+<meta property="og:description" content="A team chip that estimates 3D orientation with a hardware Kalman filter. I brought it up on an FPGA with a real IMU. Read the SPI bus by eye and watch the filter work.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://joshua-hsinya-lin.github.io/projects/socet-soc/index.html">
 <meta property="og:image" content="https://joshua-hsinya-lin.github.io/profile.jpg">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="RISC-V SoC with a Kalman Filter Accelerator, Purdue SoCET">
-<meta name="twitter:description" content="A RISC-V system on chip with an attitude filter accelerator. Watch a Kalman filter fuse a gyro and an accelerometer, then see the filter become a straight line of descriptors over one multiplier.">
+<meta name="twitter:title" content="Kalman Filter Accelerator Chip, Purdue SoCET">
+<meta name="twitter:description" content="A team chip that estimates 3D orientation with a hardware Kalman filter. I brought it up on an FPGA with a real IMU. Read the SPI bus by eye and watch the filter work.">
 <meta name="twitter:image" content="https://joshua-hsinya-lin.github.io/profile.jpg">
 <link rel="stylesheet" href="../../shared/site.css">
 <script src="../../shared/site.js"></script>
 <style>
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
-@media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
-.ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 0.35rem; font-family: var(--mono); font-size: 0.78rem; margin: 0.8rem 0; }
-.ops span { background: var(--bg2); border: 1px solid var(--rule); border-radius: 6px; padding: 0.25rem 0.5rem; color: var(--ink2); }
-.ops span b { color: var(--accent); }
-.tri { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: start; }
-@media (max-width: 640px) { .tri { grid-template-columns: 1fr; } }
-.triout { overflow-x: auto; min-width: 0; }
-.trigrid { display: grid; grid-template-columns: repeat(6, 34px); gap: 3px; }
-.trigrid button { width: 34px; height: 34px; display: grid; place-items: center; font-family: var(--mono); font-size: 0.72rem; border-radius: 5px; background: #141a24; color: var(--panel-muted); border: 1px solid transparent; cursor: pointer; padding: 0; }
-.trigrid button.up { background: #1f2a3d; color: var(--panel-ink); }
-.trigrid button[aria-pressed="true"] { background: var(--amber); color: #1a1200; font-weight: 700; }
-.trigrid button.mirror { box-shadow: inset 0 0 0 2px var(--amber); }
-.triout { font-family: var(--mono); font-size: 0.85rem; line-height: 1.7; color: var(--panel-ink); white-space: pre; }
-.triout b { color: var(--amber); }
 .mine { border: 1px solid var(--accent); border-radius: 10px; padding: 0.7rem 0.9rem; background: var(--bg2); max-width: 68ch; }
 .mine b { color: var(--accent); }
 </style>
@@ -40,17 +25,40 @@
 <body>
 <header class="site-header" data-root="../../"></header>
 <main class="project">
-<div class="kicker">Purdue SoCET · Chip Design Project · in progress</div>
+<div class="kicker">Purdue SoCET · Chip Design Project · working on FPGA</div>
 <h1>A Kalman filter in hardware</h1>
 <div class="when">Fall 2026 · West Lafayette, Indiana</div>
-<p class="lede">This semester the team is building a RISC-V system on chip with a Kalman filter accelerator that moves quaternion attitude estimation out of software and into hardware: an RV32I core with the multiply extension, an on-chip bus of our own, SRAM, a UART back to a host, an SPI controller that reads a six-axis inertial sensor, and the accelerator, which turns gyro and accelerometer samples into an attitude quaternion without the CPU touching the math. The question the chip exists to answer is what moving the filter into hardware buys, in cycles, power and area, against running it in software on the same core.</p>
-<div class="mine"><b>My block is the Kalman filter accelerator core.</b> I also verify the SPI controller that reads the inertial sensor. Verification is in progress, and the team plans to tape out the chip at the end of the semester. The team works so that every member knows every part, so this page walks the whole chip, and it is honest about which numbers are design budgets rather than measurements. Nothing here has been measured on silicon yet.</div>
-<div class="tags"><span>RISC-V</span><span>SystemVerilog</span><span>Kalman filter</span><span>Fixed point</span><span>SPI</span><span>UART</span><span>Memory mapped IO</span><span>Verification</span></div>
-<p class="src kinds"><span class="kind model">Simulation</span> the Kalman demo, the descriptor walk and the fixed-point charts are computed from the design as specified. <span class="kind illustrative">Illustrative</span> the sensor noise, gains and thresholds you can move are typical values, not the tuned ones. Nothing on this page has been measured on silicon; cycle, power and area figures are design budgets and are labeled as such.</p>
+<p class="lede">Our team designed a chip that works out its own orientation in real time. It reads a six-axis IMU over SPI 833 times a second, runs a quaternion extended Kalman filter in 16-bit fixed point hardware on every sample, and streams the orientation over UART to a laptop that draws it live. It is our block on a shared chip that carries other teams' designs too, configured at boot by that chip's management core over Wishbone, with UART as the backup.</p>
+<div class="mine"><b>My part: bringing the system up.</b> I wired the FPGA, the IMU, a Raspberry Pi Pico and the oscilloscope into one test bench, wrote the Pico firmware and the MATLAB viewer, decoded the SPI traffic byte by byte, and got the whole system running on the FPGA, first with a simulated sensor and then with the real one, the attitude on screen following the board as it turns. In the filter itself I designed the calculation state machine, the Newton-Raphson reciprocal unit, the scaling unit and the address generator, and wrote most of the filter's testbenches up to the chip level. As a team we took the design through synthesis and place and route to a finished layout. Whether the shared chip is fabricated is decided later.</div>
+<div class="tags"><span>Hardware bring-up</span><span>FPGA</span><span>Kalman filter</span><span>SPI</span><span>Oscilloscope</span><span>SystemVerilog</span><span>Fixed point</span><span>MATLAB</span></div>
+<p class="src kinds"><span class="kind model">Simulation</span> the fixed point chart is computed from the chip's number format and sample rate, and the pass schedule is drawn from the RTL. <span class="kind illustrative">Illustrative</span> the Kalman demo's noise, gains and thresholds are typical values, not the chip's. The bench results are what the system did on the FPGA; nothing has run on silicon.</p>
+<figure>
+  <img src="layout.webp" alt="Layout of our block rendered from its GDSII file: a dense square of standard cell rows and metal routing in purple, blue and yellow, with power straps running top to bottom" width="1200" height="1145" loading="lazy">
+  <figcaption>The finished layout of our block, rendered from the team's GDSII file. Team work; whether it is fabricated is decided later.</figcaption>
+</figure>
+
+<section class="sub" id="bench">
+<h2>Bringing it up on the bench</h2>
+<p>The design ran on an FPGA long before any layout existed, and that bench is where I spent the end of the semester. The FPGA stood in for the chip. A Raspberry Pi Pico ran my firmware as a USB to UART bridge to the laptop and as a fake IMU that plays back scripted motion with a known true attitude, so the filter's output could be scored against the truth before a real sensor was involved. MATLAB on the laptop drew the live quaternion as a 3D model and logged every run, and the oscilloscope's protocol decoder and logic analyzer read the SPI bus byte by byte next to the clock and interrupt waveforms.</p>
+<p>The hardest bug had the simplest symptom: after the FPGA configured the real sensor, the sensor read back wrong values. I changed one thing at a time. Reading the configuration registers back over the bus showed what had actually landed. Running the Pico as a second, known good SPI master separated the sensor and the wiring from the FPGA. The sensor keeps its registers while it is powered, so a good read after the Pico had configured it proved nothing about the FPGA, and power cycling it and letting only the FPGA configure it isolated the FPGA's path. The cause was in the SPI sequencer: a data ready pulse always took the bus ahead of a pending configuration write, so a sensor that was already streaming could starve the writes. The fix gives configuration writes priority and starts a read only when the filter is ready for one, and I lowered the SPI clock as well. After that the FPGA alone configured the real sensor and streamed live orientation, and the attitude on screen followed the board through yaw, pitch and roll.</p>
+<p>What the bench does not hide: the estimate drifts over time, and the system still drops out now and then. After testing every factor back and forth, I suspect the IMU is one root cause. The semester allowed a working system, not a full account of where every disruption comes from.</p>
+</section>
+
+<section class="sub" id="spi">
+<h2>Reading the bus byte by byte</h2>
+<p>SPI is a four wire synchronous bus, and the two bits that define its mode decide everything: which clock level is idle and which edge samples data. The sensor uses mode 3, clock idle high and data sampled on the rising edge. The first read on any bench is the identity register, because one transaction proves wiring, polarity, bit order and chip select together. On the oscilloscope the decoder reads it for you; here, pick a mode and read the byte off the wires yourself.</p>
+<div class="panel">
+  <canvas id="spicv" aria-label="SPI waveforms"></canvas>
+  <div class="btnrow" id="spimode"></div>
+  <div class="controls" id="spictl"></div>
+  <p class="hint" id="spinote"></p>
+</div>
+<p>The thread back to the satellite work is direct. Last summer the firmware read a nine-axis IMU over I2C and ran quaternion attitude control in C on a microcontroller, and I verified the actuator protocol by decoding bytes on the wire. This bench was the same kind of testing on an FPGA, where the filter finishes each sample long before the next one arrives.</p>
+</section>
 
 <section class="sub" id="kf">
 <h2>Watch a Kalman filter work</h2>
-<p>A gyroscope tells you how fast you are turning, so integrating it gives an angle, but it has a bias and the integral drifts. An accelerometer tells you which way is down, so it gives an angle directly, but it is noisy and any time you actually accelerate it lies. A Kalman filter keeps a running estimate of the angle and the gyro bias with a covariance saying how sure it is, predicts with the gyro, corrects with the accelerometer, and weights the correction by how much each side deserves to be trusted. This is the one axis version of what the accelerator computes in three.</p>
+<p>A gyroscope tells you how fast you are turning, so integrating it gives an angle, but it has a bias and the integral drifts. An accelerometer tells you which way is down, so it gives an angle directly, but it is noisy and any time you actually accelerate it lies. A Kalman filter keeps a running estimate with a covariance saying how sure it is, predicts with the gyro, corrects with the accelerometer, and weights the correction by how much each side deserves to be trusted. This is the one axis version. The chip runs the same predict and correct loop in three dimensions on a quaternion and keeps no bias state; the demo adds one so you can watch where gyro drift comes from.</p>
 <div class="panel">
   <canvas id="kfcv" aria-label="Angle estimates against time"></canvas>
   <div class="controls" id="kfctl"></div>
@@ -58,82 +66,51 @@
   <div id="kfro"></div>
   <p class="hint">Grey is the truth. Amber integrates the gyro alone and walks away. Cyan is the accelerometer alone. Green is the filter, with the bias it has learned in the lower plot. Push the board sideways with the gate off and watch the accelerometer drag the estimate away; turn the gate on and push again.</p>
 </div>
-<p>The gate is the cheapest line in the whole design and the most valuable. An accelerometer measures specific force, not gravity, so when the board is being pushed the measurement is not pointing down and the update would actively corrupt the attitude. Once the acceleration norm, or its square, is already available, the gate itself is one comparison per sample. The norm is not free on its own: it is a three-term multiply and accumulate, one descriptor. It is computed anyway, because the same value normalizes the measurement vector for the update that follows, so gating adds one opcode to work the filter was already doing.</p>
+<p>The gate is a common addition and not part of our chip. An accelerometer measures specific force, not gravity, so while the board is being pushed the measurement is not pointing down and the update corrupts the attitude. The chip normalizes the accelerometer vector before every update, through the shared multiplier and the Newton-Raphson unit, and raises an error flag when the vector is zero, but it has no gate, so a hard shove reaches the estimate. Turn the gate off above to see what that costs.</p>
 </section>
 
-<section class="sub" id="state">
-<h2>Seven numbers, six errors, twenty one covariances</h2>
-<p>The real filter estimates a unit quaternion and three gyro biases. A four-component quaternion error state is redundant: the unit-norm constraint leaves only three independent attitude degrees of freedom, so a covariance carrying all four has no information in the fourth direction and the estimator is working against a constraint it cannot see. The design keeps the quaternion as a nominal state that is never filtered, and runs the Kalman filter on a six element error state, three small angles and three bias errors, injecting the correction back into the quaternion by multiplication rather than addition. That is the multiplicative extended Kalman filter, and it is why the covariance is 6 by 6 rather than 7 by 7.</p>
-<p>Six by six is 36 words, but the matrix is symmetric, so the accelerator stores 21 and addresses them through a packed triangular index: a six entry row offset table plus one addition, no multiplier. Hover, focus, or tap a cell.</p>
+<section class="sub" id="passes">
+<h2>One filter step, pass by pass</h2>
+<p>Every sample runs the same fixed sequence: predict the quaternion from the gyro, predict the covariance, build the measurement model and the residual from the accelerometer, form S = H P Hᵀ + R, invert S, compute the gain, update the quaternion and the covariance, and normalize the quaternion. The calculation state machine I designed steps through that sequence as a table of passes. Each pass streams four elements out of a register file with two read ports and one write port, through one multiply accumulate lane and one adder, one element per cycle, reading the next element while it writes the last. The address generator, also mine, turns each pass and step into register file addresses.</p>
 <div class="panel">
-  <div class="tri">
-    <div class="trigrid" id="trigrid"></div>
-    <div class="triout" id="triout"></div>
-  </div>
+  <canvas id="pcv" aria-label="Pass schedule of the calculation state machine"></canvas>
+  <div class="btnrow" id="prow"></div>
+  <div class="controls" id="pctl"></div>
+  <div id="pro"></div>
+  <p class="hint">The strip is every pass in one filter step, colored by phase, with the current phase in amber. Below it is the current pass cycle by cycle. A dot product sums four products into one value; an element-wise pass writes four results. Inverting S and the square root in the normalization run on their own units for several cycles, shown shortened.</p>
 </div>
-<p>The other structural saving is the update. Because the three accelerometer axes are independent, the measurement noise matrix is diagonal, and a diagonal noise matrix means the three measurements can be folded in one at a time. Each scalar update needs a reciprocal, not a matrix inverse, so there is no matrix inverse anywhere in the design. The reciprocal and the inverse square root that normalizes the quaternion both come from Newton-Raphson iterations that borrow the one multiplier.</p>
-</section>
-
-<section class="sub" id="ucode">
-<h2>A straight line of descriptors over one multiplier</h2>
-<p>The accelerator is not a small CPU. It runs a fixed program of descriptors, fetched from a ROM once per filter step, with no branches. Each descriptor names an operation, two source banks with base addresses and strides, a destination, loop bounds for four hardware loop counters, and a shift to apply on writeback. An address generator walks the loops one product per cycle into a 16 by 16 multiplier with a 48 bit accumulator. A matrix multiply is one descriptor. The whole extended Kalman filter step is about 35 of them.</p>
-<div class="ops">
-  <span><b>MAC</b> C[i][j] = Σ A·B</span><span><b>MACN</b> subtract into C</span><span><b>VADD</b> C = A + B</span><span><b>VSUB</b> C = A − B</span><span><b>VSCL</b> vector × scalar</span><span><b>COPY</b> C = A</span><span><b>ZERO</b> C = 0</span><span><b>RECIP</b> 1/A, Newton-Raphson</span><span><b>RSQRT</b> 1/√A, Newton-Raphson</span><span><b>QMUL</b> quaternion product, 16 MACs from a pattern ROM</span><span><b>SKEW</b> scatter a 3-vector into a skew matrix</span><span><b>GRAV</b> gravity direction from a quaternion</span><span><b>GATE</b> accelerometer validity test</span>
-</div>
-<div class="panel">
-  <div class="btnrow" id="dsel" style="margin-top:0"></div>
-  <canvas id="dcv" aria-label="Descriptor execution over memory banks"></canvas>
-  <div class="btnrow" id="drow"></div>
-  <div class="controls" id="dctl"></div>
-  <div id="dro"></div>
-  <p class="hint">Simplified address generation: reads from bank A in amber and bank B in cyan, the accumulating destination in green. Triangular destinations skip the lower half, which is where the 21 of 36 saving lives.</p>
-</div>
-<p>The reason a descriptor machine beats a general processor here is that every loop count and every stride is known at design time. The state is six long, the measurement three, the quaternion four, so the program is the same every step and the counters can be hardware. What it costs is placement discipline: each scratchpad is a single port block RAM, so a descriptor can read at most two distinct banks for its operands, and the microprogram is arranged so that the accumulating operations find their operands in the two port register files.</p>
+<p>Two pieces sit outside the passes. The 3 by 3 inverse of S comes from the adjugate and the determinant, with the determinant's reciprocal from the Newton-Raphson unit, which flags a zero determinant instead of dividing by it. The same Newton-Raphson unit gives the inverse square root that normalizes the quaternion, and it borrows the shared multiply lane rather than carrying a multiplier of its own.</p>
 </section>
 
 <section class="sub" id="fixed">
-<h2>Sixteen bits is not enough for everything</h2>
-<p>The datapath is 16 bit fixed point. That is plenty for a quaternion and for sensor samples. It is not plenty for the covariance, and the reason is a number the design has to face before the multiplier width is frozen: the process noise added each step is about seven decades smaller than the steady state covariance it is added to. Sixteen bits hold under five decades. Put both in one format and the process noise lands below the least significant bit, the addition does nothing, the covariance shrinks every step, the gain goes to zero, and the filter stops listening to the accelerometer while looking perfectly healthy. The covariance is 32 bit for that reason, and the descriptor format carries separate wide flags for each operand so a wide covariance can multiply a narrow vector.</p>
+<h2>Sixteen bits and a slow turn</h2>
+<p>Every value in the filter is 16-bit fixed point with two integer bits and fourteen fraction bits, so one least significant bit is 1/16384. That is plenty for a unit quaternion. It is not plenty for the smallest thing the filter has to add: each sample, the gyro moves the quaternion by about the rotation rate times half the sample period, and at 833 samples a second a slow turn moves it by less than one least significant bit. Move the rate and watch what each rounding rule leaves of it.</p>
 <div class="panel">
-  <canvas id="rangecv" aria-label="Dynamic range of covariance against process noise"></canvas>
-  <p class="hint">Design arithmetic from the sensor's rate noise density at a 1 kHz sample rate. Where the process noise lands relative to each word's least significant bit is the whole argument.</p>
+  <canvas id="gqcv" aria-label="Integrated angle under truncation and rounding"></canvas>
+  <div class="controls" id="gqctl"></div>
+  <div id="gqro"></div>
+  <p class="hint">First order arithmetic from the format and the sample rate, one axis. Slide the rate and the green line jumps in steps: those are the only rates a 16-bit quaternion can advance at.</p>
 </div>
-<p>The second fixed point trap is rounding. Truncation always rounds the same way, so its error accumulates in proportion to the number of steps rather than its square root, and a slow rotation can round back to zero every step so the attitude never moves and the bias becomes unobservable. The design rounds to nearest and adds first order error feedback on the quaternion writeback. Try a small increment repeated many times under each rule.</p>
-<div class="panel">
-  <canvas id="rndcv" aria-label="Accumulated rounding error under three rules"></canvas>
-  <div class="controls" id="rndctl"></div>
-</div>
+<p>Early on, the gyro conversion truncated, so slow rotations and negative ones came out as zero and the attitude never moved. I reformatted the conversion so nothing truncates to zero, and rounding the raw product halves the dead band. Below that, a slow enough turn still rounds away every sample. The real fixes were a different format for the conversion rate or a 32 by 32 multiplier, both large RTL changes late in the semester, so I laid out the tradeoff for the team and we kept the current scaling. Next time the number format is the decision I would spend more time on.</p>
 </section>
 
 <section class="sub" id="chip">
 <h2>The chip around it</h2>
 <div class="panel">
-  <canvas id="chipcv" aria-label="System on chip block diagram"></canvas>
+  <canvas id="chipcv" aria-label="Block diagram of the chip"></canvas>
 </div>
-<p>The CPU runs a C program compiled for RISC-V. It configures the sensor over SPI, reads samples as they arrive, hands them to the accelerator through memory mapped registers, and streams the quaternion and bias out over UART to a host that compares them against a golden model. The same program with the filter in software gives the baseline the accelerator is measured against: cycle count per sample, and the power and area the block costs on the chip.</p>
-<p>The sensor is a six-axis part rather than a nine-axis one, and that was a decision rather than a default. Its noise is documented, which makes synthetic test data tractable; one device keeps the SPI controller to a single peripheral; and a magnetometer's zero gauss offset of around one gauss would swamp the heading over long timesteps for no gain in the quantity we are validating.</p>
-</section>
-
-<section class="sub" id="spi">
-<h2>What I verify: the SPI controller</h2>
-<p>SPI is a four wire synchronous bus, and the whole design question for a controller is the two bits that define its mode: which clock level is idle and which edge samples data. The sensor uses mode 3, clock idle high and data sampled on the rising edge. The first thing that runs on real hardware is a read of the sensor's identity register, because one transaction proves wiring, polarity, bit order and chip select together. Pick a mode and read the byte off the wires.</p>
-<div class="panel">
-  <canvas id="spicv" aria-label="SPI waveforms"></canvas>
-  <div class="btnrow" id="spimode"></div>
-  <div class="controls" id="spictl"></div>
-  <p class="hint" id="spinote"></p>
-</div>
-<p>The thread back to the satellite work is direct. Last summer the firmware read a nine-axis IMU over I2C and ran quaternion attitude control in C on a microcontroller, and I verified the actuator protocol by decoding bytes on the wire against an independent implementation. Now the sensor read is a hardware block, verified the same way against a bus functional model of the sensor, one layer down.</p>
+<p>Our block shares one chip with other teams, so area was the constraint every module answered to. I moved the Newton-Raphson unit's multiplies onto the shared multiply accumulate lane, kept the address generator to the smallest register file it needed, and synthesized every filter module separately to find where the area went; the register file was the largest. At boot the shared chip's management core configures the block over Wishbone, with a UART receive path as the backup. From then on the block runs by itself: the SPI controller configures the sensor and reads a sample on every data ready pulse, the filter runs, and the UART streams the quaternion out.</p>
+<p>Two choices shaped the rest. We picked an extended Kalman filter over an unscented one, because the unscented filter needs matrix square roots and a fallback when the covariance goes negative, more math and more cells, while the extended filter fit the timeline and its Jacobian can be verified. And the sensor is a six-axis part rather than a nine-axis one: its noise is documented, which makes synthetic test data tractable, one device keeps the SPI controller to a single peripheral, and a magnetometer can come later. It samples at 833 Hz, the datasheet rate closest to 1 kHz.</p>
 </section>
 
 <section class="sub" id="status">
 <h2>Where it stands</h2>
-<p>Written: the accelerator RTL as a set of modules, the sequencer, address generator, multiply accumulate, Newton-Raphson divide unit, register files, scratchpads, bus interface and top level state machine; the microprogram; the specification these pages summarize; an assumption register that lists every assumption in the design with how to check it; and a verification plan for the UART, the SPI controller and the accelerator, written before the RTL so the RTL had something to be wrong against. Verification is in progress, and the team plans to tape out the chip at the end of the semester. Not yet: the measured comparison. Cycle, power and area numbers on this page are budgets from the spec, and they will be replaced by measurements when the chip runs.</p>
+<p>Working on the FPGA: the system configures the real sensor, filters every sample and streams an orientation that follows the board, and it also runs against the Pico's fake IMU with a known true attitude. Verified in simulation from each module up to the chip level testbench. As a team we hardened our block into a finished layout that passed its design rule and layout versus schematic checks, and placed it in the shared chip beside the other teams' designs. Whether that chip is fabricated is decided later, so nothing here has run on silicon. Known limits: the estimate drifts over time, and the bench still drops out now and then.</p>
 <div class="stats">
-  <div class="stat"><b>6</b><span>error states: 3 attitude, 3 bias</span></div>
-  <div class="stat"><b>21</b><span>covariance words instead of 36</span></div>
-  <div class="stat"><b>1</b><span>multiplier, shared with the divide unit</span></div>
-  <div class="stat"><b>~35</b><span>descriptors per filter step</span></div>
+  <div class="stat"><b>833 Hz</b><span>sensor samples, each one filtered on chip</span></div>
+  <div class="stat"><b>Q2.14</b><span>16-bit fixed point: 2 integer bits, 14 fraction</span></div>
+  <div class="stat"><b>1</b><span>multiply lane, shared by the filter and the Newton-Raphson unit</span></div>
+  <div class="stat"><b>2</b><span>ways to configure it: the management core, or UART</span></div>
 </div>
 </section>
 
@@ -258,203 +235,196 @@
   });
   kfLoop.start();
 
-  /* Packed triangular index */
-  const ROWOFF = [0, 6, 11, 15, 18, 20];
-  const grid = document.getElementById('trigrid');
-  const triout = document.getElementById('triout');
-  const cells = [];
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
-    const d = document.createElement('button');
-    d.type = 'button';
-    if (j >= i) { d.className = 'up'; d.textContent = String(ROWOFF[i] + (j - i)); } else d.textContent = '·';
-    d.setAttribute('aria-label', 'Covariance element row ' + i + ' column ' + j);
-    d.setAttribute('aria-pressed', 'false');
-    d.addEventListener('mouseenter', function () { showTri(i, j); });
-    d.addEventListener('focus', function () { showTri(i, j); });
-    d.addEventListener('click', function () { showTri(i, j); });
-    grid.appendChild(d);
-    cells.push(d);
-  }
-  function showTri(i, j) {
-    const lo = Math.min(i, j), hi = Math.max(i, j);
-    const idx = ROWOFF[lo] + (hi - lo);
-    cells.forEach(function (d, k) {
-      d.setAttribute('aria-pressed', k === lo * 6 + hi ? 'true' : 'false');
-      d.classList.toggle('mirror', k === hi * 6 + lo && i !== j);
-    });
-    triout.innerHTML = 'P[' + i + '][' + j + ']\n' +
-      'lo = min(i, j) = ' + lo + '   hi = max(i, j) = ' + hi + '\n' +
-      'index = rowoff[' + lo + '] + (hi − lo)\n' +
-      '      = ' + ROWOFF[lo] + ' + ' + (hi - lo) + '\n' +
-      '      = <b>' + idx + '</b>   of 21 words\n\n' +
-      'rowoff = [0, 6, 11, 15, 18, 20]\n' + (i !== j ? 'the mirror cell shares the word' : 'diagonal');
-  }
-  showTri(1, 4);
-
-  /* Descriptor player, simplified address generation */
-  const DESCS = [
-    { name: 'P = T · Fᵀ  covariance, MAC, TRI_C', op: 'MAC', bounds: { p: 1, i: 6, j: 6, k: 6 }, tri: true,
-      a: { label: 'bank A: T (6×6)', n: 36, addr: function (p, i, j, k) { return i * 6 + k; } },
-      b: { label: 'bank A: F (6×6)', n: 36, addr: function (p, i, j, k) { return j * 6 + k; } },
-      c: { label: 'bank A: P packed (21)', n: 21, addr: function (p, i, j) { return ROWOFF[Math.min(i, j)] + Math.abs(i - j); } } },
-    { name: 'v = P · hᵀ  MAC, TRI_A read, sparse h', op: 'MAC', bounds: { p: 1, i: 6, j: 1, k: 3 }, tri: false,
-      a: { label: 'bank A: P packed (21)', n: 21, addr: function (p, i, j, k) { return ROWOFF[Math.min(i, k)] + Math.abs(i - k); } },
-      b: { label: 'regfile: h (3)', n: 3, addr: function (p, i, j, k) { return k; } },
-      c: { label: 'bank B: v (6)', n: 6, addr: function (p, i, j) { return i; } } },
-    { name: 'q = q ⊗ dq  QMUL, pattern ROM', op: 'QMUL', bounds: { p: 1, i: 4, j: 1, k: 4 }, tri: false,
-      pat: [[[0, 0, 1], [1, 1, -1], [2, 2, -1], [3, 3, -1]], [[0, 1, 1], [1, 0, 1], [2, 3, 1], [3, 2, -1]], [[0, 2, 1], [1, 3, -1], [2, 0, 1], [3, 1, 1]], [[0, 3, 1], [1, 2, 1], [2, 1, -1], [3, 0, 1]]],
-      a: { label: 'regfile: q (4)', n: 4, addr: function (p, i, j, k) { return DESCS[2].pat[i][k][0]; } },
-      b: { label: 'bank B: dq (4)', n: 4, addr: function (p, i, j, k) { return DESCS[2].pat[i][k][1]; } },
-      c: { label: 'regfile: q (4)', n: 4, addr: function (p, i, j) { return i; } } },
-    { name: 'k = v · (1/s)  VSCL', op: 'VSCL', bounds: { p: 1, i: 6, j: 1, k: 1 }, tri: false,
-      a: { label: 'bank B: v (6)', n: 6, addr: function (p, i) { return i; } },
-      b: { label: 'regfile: 1/s (1)', n: 1, addr: function () { return 0; } },
-      c: { label: 'vecreg: k (6)', n: 6, addr: function (p, i) { return i; } } }
+  /* Pass schedule, from the calculation FSM's pass table: passes 2 to 93, five cycles each for the MAC and adder passes. */
+  const PHASES = [
+    { name: 'predict quaternion', from: 2, to: 7 },
+    { name: 'predict covariance', from: 8, to: 34 },
+    { name: 'measurement model and residual', from: 35, to: 41 },
+    { name: 'H times P', from: 42, to: 53 },
+    { name: 'S = H P Hᵀ + R', from: 54, to: 60 },
+    { name: 'invert S', from: 61, to: 61 },
+    { name: 'Kalman gain', from: 62, to: 73 },
+    { name: 'update quaternion', from: 74, to: 77 },
+    { name: 'update covariance', from: 78, to: 90 },
+    { name: 'normalize quaternion', from: 91, to: 93 }
   ];
-  const DS = { d: 0, p: 0, i: 0, j: 0, k: 0, cycle: 0, done: false, running: true, speed: 6, acc: 0, wrote: -1 };
-  function dsReset() { DS.p = 0; DS.i = 0; DS.j = 0; DS.k = 0; DS.cycle = 0; DS.done = false; DS.wrote = -1; }
-  function dsStep() {
-    if (DS.done) return;
-    const d = DESCS[DS.d];
-    const B = d.bounds;
-    DS.cycle++;
-    DS.wrote = -1;
-    if (DS.k + 1 >= B.k) {
-      DS.wrote = d.c.addr(DS.p, DS.i, DS.j);
-      DS.k = 0;
-      let nj = DS.j + 1;
-      let ni = DS.i;
-      if (nj >= B.j) { nj = 0; ni++; }
-      if (d.tri && ni < B.i) { while (nj < ni) nj++; if (nj >= B.j) { nj = 0; ni++; while (ni < B.i && ni > B.j - 1) ni++; } }
-      if (d.tri && ni < B.i && nj < ni) nj = ni;
-      DS.i = ni; DS.j = nj;
-      if (DS.i >= B.i) { DS.i = 0; DS.j = 0; DS.p++; if (DS.p >= B.p) DS.done = true; }
-    } else DS.k++;
+  const FIRST = 2, LAST = 93;
+  const EW = [2, 7, 36, 78, 79, 80, 93];
+  const ADD = [34, 35, 60];
+  function kindOf(p) {
+    if (p === 61) return 'INV';
+    if (p === 92) return 'NEWTON';
+    if (ADD.indexOf(p) >= 0) return 'ADD';
+    if (EW.indexOf(p) >= 0) return 'EW';
+    return 'DOT';
   }
-  const dsel = document.getElementById('dsel');
-  Site.select(dsel, { label: 'Descriptor', value: 0, options: DESCS.map(function (d, i) { return { value: i, label: d.name.split('  ')[0] }; }), onChange: function (v) { DS.d = v; dsReset(); } });
-  const drow = document.getElementById('drow');
-  const runB = Site.button(drow, { label: 'Pause', onClick: function (b) { DS.running = !DS.running; b.textContent = DS.running ? 'Pause' : 'Run'; } });
-  Site.button(drow, { label: 'Step', onClick: function () { DS.running = false; runB.textContent = 'Run'; dsStep(); } });
-  Site.button(drow, { label: 'Restart', onClick: dsReset });
-  Site.slider(document.getElementById('dctl'), { label: 'speed', min: 1, max: 60, step: 1, value: 6, digits: 0, unit: 'cyc/frame', wide: true, onInput: function (v) { DS.speed = v; } });
-  const dro = Site.readouts(document.getElementById('dro'), [
-    { key: 'op', label: 'descriptor', color: 'amber' }, { key: 'ctr', label: 'p i j k', color: 'cyan' }, { key: 'cyc', label: 'cycle', color: 'green' }, { key: 'st', label: '' }
+  function phaseOf(p) {
+    for (let i = 0; i < PHASES.length; i++) if (p >= PHASES[i].from && p <= PHASES[i].to) return i;
+    return 0;
+  }
+  const KINDNAME = { DOT: 'dot product', EW: 'element-wise multiply', ADD: 'element-wise add', INV: 'inverse unit', NEWTON: 'Newton-Raphson unit' };
+  const LONG = { INV: 18, NEWTON: 10 };
+  const PS = { pass: FIRST, step: 0, running: true, speed: 20, acc: 0, done: false };
+  function psSteps(p) { const k = kindOf(p); return LONG[k] || 5; }
+  function psReset() { PS.pass = FIRST; PS.step = 0; PS.acc = 0; PS.done = false; }
+  function psStep() {
+    if (PS.done) { psReset(); return; }
+    PS.step++;
+    if (PS.step >= psSteps(PS.pass)) {
+      PS.step = 0;
+      PS.pass++;
+      if (PS.pass > LAST) { PS.pass = LAST; PS.step = psSteps(LAST) - 1; PS.done = true; }
+    }
+  }
+  const prow = document.getElementById('prow');
+  const prunB = Site.button(prow, { label: 'Pause', onClick: function (b) { PS.running = !PS.running; b.textContent = PS.running ? 'Pause' : 'Run'; } });
+  Site.button(prow, { label: 'Step', onClick: function () { PS.running = false; prunB.textContent = 'Run'; psStep(); pRender(); } });
+  Site.button(prow, { label: 'Next pass', onClick: function () { PS.running = false; prunB.textContent = 'Run'; const p = PS.pass; while (PS.pass === p && !PS.done) psStep(); pRender(); } });
+  Site.button(prow, { label: 'Restart', onClick: function () { psReset(); pRender(); } });
+  Site.slider(document.getElementById('pctl'), { label: 'speed', min: 2, max: 120, step: 1, value: 20, digits: 0, unit: 'cyc/s', wide: true, onInput: function (v) { PS.speed = v; } });
+  const pro = Site.readouts(document.getElementById('pro'), [
+    { key: 'ph', label: 'phase', color: 'amber' }, { key: 'pass', label: 'pass', color: 'cyan' }, { key: 'kind', label: 'kind', color: 'green' }, { key: 'step', label: 'cycle' }
   ]);
-  const dcv = Site.canvas(document.getElementById('dcv'), { height: 250 });
-  function drawDesc() {
-    const c = dcv.ctx, w = dcv.w, h = dcv.h;
+  const pcv = Site.canvas(document.getElementById('pcv'), { height: 192 });
+  function drawPasses() {
+    const c = pcv.ctx, w = pcv.w, h = pcv.h;
     c.fillStyle = C.panel;
     c.fillRect(0, 0, w, h);
-    const d = DESCS[DS.d];
-    const banks = [[d.a, C.amber, 'read A'], [d.b, C.cyan, 'read B'], [d.c, C.green, 'write C']];
-    const lx = 16, rowH = (h - 30) / 3;
+    const pad = 14;
+    const n = LAST - FIRST + 1;
+    const cw = (w - 2 * pad) / n;
+    const sy = 34, sh = 24;
+    const cur = phaseOf(PS.pass);
+    for (let p = FIRST; p <= LAST; p++) {
+      const ph = phaseOf(p);
+      const x = pad + (p - FIRST) * cw;
+      c.fillStyle = ph === cur ? 'rgba(255,182,72,0.55)' : (ph % 2 ? '#26324a' : '#1b2436');
+      c.fillRect(x, sy, Math.max(1, cw - 0.6), sh);
+      if (p === PS.pass) { c.fillStyle = C.amber; c.fillRect(x, sy - 4, Math.max(2, cw - 0.6), sh + 8); }
+    }
+    const P0 = PHASES[cur];
+    const mid = pad + ((P0.from + P0.to) / 2 - FIRST + 0.5) * cw;
+    c.font = '600 12px ' + Site.sans();
+    c.fillStyle = C.amber;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(P0.name, Site.clamp(mid, 110, w - 110), sy - 16);
+    c.font = '10px ' + Site.mono();
+    c.fillStyle = C.muted;
+    c.textAlign = 'left';
+    c.fillText('pass ' + FIRST, pad, sy + sh + 14);
+    c.textAlign = 'right';
+    c.fillText('pass ' + LAST, w - pad, sy + sh + 14);
+    const k = kindOf(PS.pass);
+    const gy = sy + sh + 40;
+    const lw = Math.min(150, w * 0.3);
+    const gx = pad + lw;
+    const colW = (w - gx - pad) / 5;
+    const rowH = 38;
     c.font = '11px ' + Site.mono();
     c.textBaseline = 'middle';
-    banks.forEach(function (bk, r) {
-      const y = 12 + r * rowH;
-      const cellW = Math.min(40, (w - lx - 16) / bk[0].n);
+    if (k === 'INV' || k === 'NEWTON') {
+      const label = k === 'INV' ? 'inverse unit: adjugate, determinant, 1/det' : 'Newton-Raphson: 1/√x on the shared MAC lane';
       c.fillStyle = C.muted;
       c.textAlign = 'left';
-      c.fillText(bk[2] + ' · ' + bk[0].label, lx, y + 8);
-      let cur = -1;
-      if (!DS.done) {
-        if (r === 0) cur = bk[0].addr(DS.p, DS.i, DS.j, DS.k);
-        else if (r === 1) cur = bk[0].addr(DS.p, DS.i, DS.j, DS.k);
-        else cur = DS.wrote >= 0 ? DS.wrote : bk[0].addr(DS.p, DS.i, DS.j);
-      }
-      for (let i = 0; i < bk[0].n; i++) {
-        const x = lx + i * cellW;
-        const hot = i === cur;
-        const pending = r === 2 && !DS.done && DS.wrote < 0 && i === cur;
-        c.fillStyle = hot ? (pending ? 'rgba(140,233,154,0.35)' : bk[1]) : '#141a24';
-        c.fillRect(x, y + 20, cellW - 3, rowH - 34);
-        if (cellW >= 22) {
-          c.fillStyle = hot ? '#0c0f15' : C.muted;
-          c.textAlign = 'center';
-          c.fillText(String(i), x + (cellW - 3) / 2, y + 20 + (rowH - 34) / 2);
-        }
-      }
-    });
-  }
-  const dLoop = Site.loop(dcv.el, function () {
-    if (DS.running) for (let i = 0; i < DS.speed; i++) dsStep();
-    drawDesc();
-    const d = DESCS[DS.d];
-    dro.set('op', d.op + '  ' + d.name.split('  ')[1]);
-    dro.set('ctr', DS.p + ' ' + DS.i + ' ' + DS.j + ' ' + DS.k);
-    dro.set('cyc', String(DS.cycle));
-    dro.set('st', DS.done ? 'done, ' + DS.cycle + ' cycles' : 'running');
-  });
-  dLoop.start();
-
-  /* Dynamic range */
-  const rangecv = Site.canvas(document.getElementById('rangecv'), { height: 170 });
-  function drawRange() {
-    const c = rangecv.ctx, w = rangecv.w, h = rangecv.h;
-    c.fillStyle = C.panel;
-    c.fillRect(0, 0, w, h);
-    const p = new Site.Plot(c, { x: [1e-13, 1e-3], y: [0, 1], box: { x: 24, y: 40, w: w - 40, h: 40 }, xlog: true, yticks: [], xfmt: function (v) { return '1e' + Math.round(Math.log10(v)); } });
-    p.axes();
-    const marks = [[4.4e-12, 'process noise Q per step', C.red, -22], [8e-5, 'steady state covariance P', C.green, -22], [3.05e-5, '16 bit Q1.15 LSB', C.amber, 62], [4.66e-10, '32 bit Q1.31 LSB', C.cyan, 62]];
-    marks.forEach(function (m) {
-      const X = p.px(m[0]);
-      c.strokeStyle = m[2];
-      c.lineWidth = 2;
-      c.beginPath(); c.moveTo(X, p.box.y); c.lineTo(X, p.box.y + p.box.h); c.stroke();
-      c.fillStyle = m[2];
-      c.font = '11px ' + Site.mono();
+      c.fillText(w < 520 ? 'own unit' : 'runs on its own unit', pad, gy + rowH);
+      const bx = gx, bw = w - gx - pad;
+      c.fillStyle = '#141a24';
+      c.fillRect(bx, gy + 8, bw, rowH * 2 - 16);
+      c.fillStyle = 'rgba(140,233,154,0.35)';
+      c.fillRect(bx, gy + 8, bw * (PS.step + 1) / LONG[k], rowH * 2 - 16);
+      c.fillStyle = C.ink;
       c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(m[1], Site.clamp(X, 90, w - 90), p.box.y + m[3]);
-    });
-    c.fillStyle = C.muted;
-    c.font = '11px ' + Site.mono();
-    c.textAlign = 'center';
-    c.fillText('seven decades between Q and P. A 16 bit word spans under five, so Q falls below its LSB and vanishes.', w / 2, h - 12);
+      c.fillText(label, bx + bw / 2, gy + rowH, bw - 8);
+    } else {
+      const reads = ['elem 0', 'elem 1', 'elem 2', 'elem 3', ''];
+      const comp = k === 'DOT' ? ['', 'load acc', 'acc +', 'acc +', 'write sum'] : ['', 'write 0', 'write 1', 'write 2', 'write 3'];
+      const rows = [[w < 520 ? 'RF read' : 'register file read', reads, C.cyan], [w < 520 ? 'MAC / add' : 'MAC or adder, write', comp, C.green]];
+      for (let s = 0; s < 5; s++) {
+        c.fillStyle = s === PS.step ? C.ink : C.muted;
+        c.textAlign = 'center';
+        c.fillText((w < 520 ? '' : 'cycle ') + s, gx + colW * (s + 0.5), gy - 8);
+      }
+      rows.forEach(function (r, ri) {
+        const y = gy + ri * rowH;
+        c.fillStyle = C.muted;
+        c.textAlign = 'left';
+        c.fillText(r[0], pad, y + rowH / 2);
+        for (let s = 0; s < 5; s++) {
+          const hot = s === PS.step && r[1][s] !== '';
+          c.fillStyle = r[1][s] === '' ? 'rgba(20,26,36,0.5)' : (hot ? r[2] : '#141a24');
+          c.fillRect(gx + colW * s + 2, y + 4, colW - 4, rowH - 8);
+          if (r[1][s] !== '') {
+            c.fillStyle = hot ? '#0c0f15' : C.ink;
+            c.textAlign = 'center';
+            c.fillText(r[1][s], gx + colW * (s + 0.5), y + rowH / 2, colW - 6);
+          }
+        }
+      });
+    }
   }
-  drawRange();
-  rangecv.onresize = drawRange;
+  function pRender() {
+    drawPasses();
+    const k = kindOf(PS.pass);
+    pro.set('ph', PHASES[phaseOf(PS.pass)].name);
+    pro.set('pass', String(PS.pass));
+    pro.set('kind', KINDNAME[k]);
+    pro.set('step', LONG[k] ? 'multi-cycle' : String(PS.step) + ' of 0 to 4');
+  }
+  const pLoop = Site.loop(pcv.el, function (dt) {
+    if (PS.running) {
+      PS.acc += dt * PS.speed;
+      let guard = 0;
+      while (PS.acc >= 1 && guard < 400) { PS.acc -= 1; psStep(); guard++; }
+    }
+    pRender();
+  });
+  pLoop.start();
+  pcv.onresize = pRender;
 
-  /* Rounding rules */
-  const RC = { inc: 0.3, n: 2000 };
-  const rndctl = document.getElementById('rndctl');
-  Site.slider(rndctl, { label: 'increment', min: 0.02, max: 2, step: 0.01, value: 0.3, unit: 'LSB', onInput: function (v) { RC.inc = v; drawRnd(); } });
-  Site.slider(rndctl, { label: 'steps', min: 100, max: 5000, step: 50, value: 2000, digits: 0, onInput: function (v) { RC.n = v; drawRnd(); } });
-  const rndcv = Site.canvas(document.getElementById('rndcv'), { aspect: 0.42 });
-  function drawRnd() {
-    const c = rndcv.ctx, w = rndcv.w, h = rndcv.h;
+  /* Gyro quantization in Q2.14 at 833 Hz: the per-sample quaternion increment is rate times dt/2. */
+  const FS = 833;
+  const LSB = 1 / 16384;
+  const LSB_RATE = 2 * LSB * FS / D2R;
+  const GQ = { rate: 4 };
+  const gqctl = document.getElementById('gqctl');
+  Site.slider(gqctl, { label: 'rotation rate', min: 0.5, max: 20, step: 0.1, value: 4, unit: '°/s', digits: 1, wide: true, onInput: function (v) { GQ.rate = v; drawGq(); } });
+  const gqro = Site.readouts(document.getElementById('gqro'), [
+    { key: 'inc', label: 'increment per sample', color: 'amber' }, { key: 't', label: 'truncate keeps', color: 'red' }, { key: 'r', label: 'round keeps', color: 'green' }
+  ]);
+  const gqcv = Site.canvas(document.getElementById('gqcv'), { aspect: 0.42 });
+  function drawGq() {
+    const c = gqcv.ctx, w = gqcv.w, h = gqcv.h;
     c.fillStyle = C.panel;
     c.fillRect(0, 0, w, h);
-    const inc = RC.inc, n = RC.n;
-    let exact = 0, trunc = 0, round = 0, fb = 0, err = 0;
-    const T = [], R = [], F = [], E = [];
-    for (let i = 1; i <= n; i++) {
-      exact += inc;
-      trunc = Math.floor(trunc + inc);
-      round = Math.round(round + inc);
-      const want = fb + inc + err;
-      const got = Math.round(want);
-      err = want - got;
-      fb = got;
-      if (i % Math.max(1, Math.floor(n / 300)) === 0) { T.push([i, trunc]); R.push([i, round]); F.push([i, fb]); E.push([i, exact]); }
-    }
-    const ymax = Math.max(1, exact * 1.1);
-    const p = new Site.Plot(c, { x: [0, n], y: [0, ymax], box: { x: 50, y: 22, w: w - 62, h: h - 58 }, title: 'accumulated value in LSBs after adding the same small increment every step', xlabel: 'steps' });
+    const inc = GQ.rate * D2R / FS / 2 / LSB;
+    const rT = Math.trunc(inc) * LSB_RATE;
+    const rR = Math.round(inc) * LSB_RATE;
+    const T = 10;
+    const ymax = Math.max(10, Math.max(GQ.rate, rR) * T * 1.1);
+    const p = new Site.Plot(c, { x: [0, T], y: [0, ymax], box: { x: 50, y: 22, w: w - 62, h: h - 58 }, title: 'angle turned, degrees, integrating the gyro alone', xlabel: 'seconds' });
     p.axes();
-    p.line(E, { color: '#8a93a5', width: 2, dash: [5, 4] });
-    p.line(T, { color: C.red, width: 2 });
-    p.line(R, { color: C.amber, width: 2 });
-    p.line(F, { color: C.green, width: 2 });
-    p.legend([{ label: 'exact', color: '#8a93a5' }, { label: 'truncate: ' + (trunc - exact).toFixed(0) + ' LSB behind', color: C.red }, { label: 'round to nearest: ' + (round - exact).toFixed(1) + ' LSB off', color: C.amber }, { label: 'round with error feedback: ' + (fb - exact).toFixed(2) + ' LSB off', color: C.green }], { x: p.box.x + 10, y: p.box.y + 12 });
+    p.line([[0, 0], [T, GQ.rate * T]], { color: '#8a93a5', width: 2, dash: [5, 4] });
+    p.line([[0, 0], [T, rT * T]], { color: C.red, width: 2, dash: [9, 3], marker: 'tri', every: 1 });
+    p.line([[0, 0], [T, rR * T]], { color: C.green, width: 2, marker: 'square', every: 1 });
+    p.legend([
+      { label: 'true rotation', color: '#8a93a5', dash: [5, 4] },
+      { label: 'truncate: ' + rT.toFixed(1) + ' °/s', color: C.red, dash: [9, 3], marker: 'tri' },
+      { label: 'round to nearest: ' + rR.toFixed(1) + ' °/s', color: C.green, marker: 'square' }
+    ], { x: p.box.x + 10, y: p.box.y + 12 });
+    gqro.set('inc', inc.toFixed(2) + ' LSB');
+    gqro.set('t', rT.toFixed(1) + ' °/s');
+    gqro.set('r', rR.toFixed(1) + ' °/s');
   }
-  drawRnd();
-  rndcv.onresize = drawRnd;
+  drawGq();
+  gqcv.onresize = drawGq;
 
   /* Chip block diagram */
-  const chipcv = Site.canvas(document.getElementById('chipcv'), { aspect: 0.5 });
+  const chipcv = Site.canvas(document.getElementById('chipcv'), { aspect: 0.55 });
   function drawChip() {
     const c = chipcv.ctx, w = chipcv.w, h = chipcv.h;
+    const small = w < 520;
+    const fs = small ? 10 : 12;
     c.fillStyle = C.panel;
     c.fillRect(0, 0, w, h);
     function box(x, y, bw, bh, t, s, color, fill) {
@@ -463,35 +433,49 @@
       c.lineWidth = 1.5;
       c.beginPath(); c.roundRect(x, y, bw, bh, 6); c.fill(); c.stroke();
       c.fillStyle = C.ink;
-      c.font = '600 12px ' + Site.sans();
+      c.font = '600 ' + fs + 'px ' + Site.sans();
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(t, x + bw / 2, y + bh / 2 - (s ? 7 : 0));
-      if (s) { c.fillStyle = C.muted; c.font = '10px ' + Site.mono(); c.fillText(s, x + bw / 2, y + bh / 2 + 8); }
+      c.fillText(t, x + bw / 2, y + bh / 2 - (s && !small ? 7 : 0), bw - 6);
+      if (s && !small) { c.fillStyle = C.muted; c.font = '10px ' + Site.mono(); c.fillText(s, x + bw / 2, y + bh / 2 + 8, bw - 6); }
     }
-    const busY = h * 0.5;
-    c.fillStyle = '#1f2a3d';
-    c.fillRect(w * 0.06, busY - 9, w * 0.72, 18);
-    c.fillStyle = C.ink;
-    c.font = '600 11px ' + Site.mono();
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText('on-chip data bus · memory mapped IO', w * 0.42, busY);
-    const top = [[w * 0.08, 'RISC-V CPU', 'RV32I + Zmmul'], [w * 0.30, 'SRAM', 'program + data'], [w * 0.52, 'UART', 'to host']];
-    const bot = [[w * 0.08, 'KF accelerator', 'my block'], [w * 0.30, 'SPI controller', 'mode 3, I verify'], [w * 0.52, 'config / status', 'registers']];
-    const bw = w * 0.19, bh = h * 0.22;
-    top.forEach(function (b) { box(b[0], h * 0.08, bw, bh, b[1], b[2]); c.strokeStyle = '#3a4661'; c.lineWidth = 2; c.beginPath(); c.moveTo(b[0] + bw / 2, h * 0.08 + bh); c.lineTo(b[0] + bw / 2, busY - 9); c.stroke(); });
-    bot.forEach(function (b, i) { box(b[0], h * 0.66, bw, bh, b[1], b[2], i === 0 ? C.amber : (i === 1 ? C.green : null), i === 0 ? '#2a2410' : null); c.strokeStyle = '#3a4661'; c.lineWidth = 2; c.beginPath(); c.moveTo(b[0] + bw / 2, h * 0.66); c.lineTo(b[0] + bw / 2, busY + 9); c.stroke(); });
-    box(w * 0.80, h * 0.62, w * 0.17, h * 0.3, 'IMU', '6 axis, SPI', C.cyan);
-    c.strokeStyle = C.cyan; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(w * 0.30 + bw, h * 0.77); c.lineTo(w * 0.80, h * 0.77); c.stroke();
-    box(w * 0.80, h * 0.08, w * 0.17, bh, 'host', 'golden model');
-    c.strokeStyle = C.pink;
-    c.beginPath(); c.moveTo(w * 0.52 + bw, h * 0.19); c.lineTo(w * 0.80, h * 0.19); c.stroke();
+    function wire(x1, y1, x2, y2, color, label, lx, ly) {
+      c.strokeStyle = color;
+      c.lineWidth = 2;
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      if (label) { c.fillStyle = color; c.font = '10px ' + Site.mono(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, lx, ly); }
+    }
+    const cx = w * 0.2, cy = h * 0.3, cw = w * 0.6, ch = h * 0.64;
+    c.setLineDash([5, 4]);
+    c.strokeStyle = '#3a4661';
+    c.lineWidth = 1.5;
+    c.strokeRect(cx, cy, cw, ch);
+    c.setLineDash([]);
     c.fillStyle = C.muted;
     c.font = '10px ' + Site.mono();
     c.textAlign = 'left';
-    c.fillText('system on chip', w * 0.06, h * 0.97 - 4);
+    c.textBaseline = 'middle';
+    c.fillText(small ? 'our block' : 'our block on the shared chip', cx + 6, cy + ch - 10);
+    const mg = [w * 0.23, h * 0.04, w * 0.26, h * 0.15];
+    const cfg = [w * 0.24, h * 0.36, w * 0.24, h * 0.18];
+    const uart = [w * 0.52, h * 0.36, w * 0.23, h * 0.18];
+    const spi = [w * 0.24, h * 0.62, w * 0.24, h * 0.2];
+    const kf = [w * 0.51, h * 0.62, w * 0.25, h * 0.2];
+    const imu = [w * 0.02, h * 0.62, w * 0.14, h * 0.2];
+    const lap = [w * 0.84, h * 0.36, w * 0.14, h * 0.18];
+    wire(mg[0] + mg[2] / 2, mg[1] + mg[3], cfg[0] + cfg[2] / 2, cfg[1], C.pink, small ? '' : 'Wishbone', mg[0] + mg[2] / 2 + 34, (mg[1] + mg[3] + cfg[1]) / 2);
+    wire(cfg[0] + cfg[2] / 2, cfg[1] + cfg[3], spi[0] + spi[2] / 2, spi[1], '#5a6a8a');
+    wire(spi[0] + spi[2], spi[1] + spi[3] / 2, kf[0], kf[1] + kf[3] / 2, C.cyan);
+    wire(kf[0] + kf[2] / 2, kf[1], uart[0] + uart[2] / 2, uart[1] + uart[3], C.green);
+    wire(uart[0] + uart[2], uart[1] + uart[3] / 2, lap[0], lap[1] + lap[3] / 2, C.green);
+    wire(imu[0] + imu[2], imu[1] + imu[3] / 2, spi[0], spi[1] + spi[3] / 2, C.cyan, small ? '' : 'SPI', (imu[0] + imu[2] + spi[0]) / 2, imu[1] + imu[3] / 2 - 10);
+    box(mg[0], mg[1], mg[2], mg[3], small ? 'mgmt core' : 'management core', 'shared chip');
+    box(cfg[0], cfg[1], cfg[2], cfg[3], small ? 'config' : 'config router', 'boot setup');
+    box(uart[0], uart[1], uart[2], uart[3], 'UART', 'out, and backup in');
+    box(spi[0], spi[1], spi[2], spi[3], small ? 'SPI' : 'SPI controller', 'sequencer, shift');
+    box(kf[0], kf[1], kf[2], kf[3], small ? 'KF core' : 'Kalman filter', 'my modules inside', C.amber, '#2a2410');
+    box(imu[0], imu[1], imu[2], imu[3], 'IMU', '6 axis', C.cyan);
+    box(lap[0], lap[1], lap[2], lap[3], 'laptop', 'MATLAB viewer');
   }
   drawChip();
   chipcv.onresize = drawChip;
@@ -565,7 +549,7 @@
     c.textAlign = 'left';
     c.fillText('CPOL=' + CPOL + '  CPHA=' + CPHA + '   dots mark the sampling edge, MSB first. 0x8F is a read of the identity register.', x0, h - 8);
     document.getElementById('spinote').textContent =
-      'Mode ' + mode + ': the clock idles ' + (CPOL ? 'high' : 'low') + ' and data is sampled on the ' + (CPHA ? 'second' : 'first') + ' edge of each pulse, the ' + ((CPOL ^ CPHA) ? 'falling' : 'rising') + ' edge. The controller shifts the next bit out on the opposite edge so it is stable when the peripheral samples.' + (mode === 3 ? ' This is what the sensor expects.' : '');
+      'Mode ' + mode + ': the clock idles ' + (CPOL ? 'high' : 'low') + ' and data is sampled on the ' + (CPHA ? 'second' : 'first') + ' edge of each pulse, the ' + ((CPOL ^ CPHA) ? 'falling' : 'rising') + ' edge. The controller shifts the next bit out on the opposite edge so it is stable when the peripheral samples.' + (mode === 3 ? ' This is what the sensor expects, and 0x6C is the identity it answers with.' : '');
   }
   drawSpi();
   spi.onresize = drawSpi;
