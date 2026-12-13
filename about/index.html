@@ -104,7 +104,7 @@
     <li>Designed a main FSM sequencing input, matrix loading, operation select, calculation and output, with nested FSMs inside the arithmetic modules so a calculation runs across several clock cycles.</li>
     <li>Split memory three ways for the two operands and the result, and separated memory addressing from operation control across two interface layers passing operands, dimensions and results on a valid, ready and done handshake.</li>
     <li>Carried the design through an RTL-to-GDS flow: logic synthesis in Yosys, place and route, timing closure, and standard-cell layout in Virtuoso, with simulation in Icarus Verilog and waveform analysis in QuestaSim.</li>
-    <li>This semester: a team chip that estimates 3D orientation in real time, reading a six-axis IMU over SPI and running a quaternion extended Kalman filter in fixed point hardware. I brought the system up on an FPGA: wired the FPGA, the IMU, a Raspberry Pi Pico and an oscilloscope into one bench, wrote the Pico firmware and a MATLAB 3D viewer, decoded the SPI traffic byte by byte, and found root causes by changing one factor at a time until the system tracked real motion with live sensor data.</li>
+    <li>Fall 2026: a team chip that estimates 3D orientation in real time, reading a six-axis IMU over SPI and running a quaternion extended Kalman filter in fixed point hardware. I brought the system up on an FPGA: wired the FPGA, the IMU, a Raspberry Pi Pico and an oscilloscope into one bench, wrote the Pico firmware and a MATLAB 3D viewer, decoded the SPI traffic byte by byte, and found root causes by changing one factor at a time until the system tracked real motion with live sensor data.</li>
     <li>Designed the filter's calculation state machine, Newton-Raphson reciprocal unit, scaling unit and address generator, and wrote most of its testbenches up to the chip level. As a team we took the design through synthesis and place and route to a finished layout on a shared multi-team chip; whether that chip is fabricated is decided later.</li>
   </ul>
   <p class="more"><a href="../projects/socet/index.html">Interactive: a matrix coprocessor on an FPGA</a> · <a href="../projects/socet-soc/index.html">Interactive: a Kalman filter in hardware</a> · <a href="https://www.youtube.com/watch?v=ttw4a-oHZjs" target="_blank" rel="noopener">Video: the Kalman filter chip demo</a></p>
@@ -173,9 +173,9 @@
 </div>
 
 <div class="entry">
-  <div class="entry-head"><span class="role">Low Noise Amplifier, Purdue IEEE Microwave</span><span class="date">Fall 2026, in progress</span></div>
+  <div class="entry-head"><span class="role">Low Noise Amplifier, Purdue IEEE Microwave</span><span class="date">Fall 2026</span></div>
   <ul>
-    <li>The team is building a 5.8 GHz radio-frequency front end for a synthetic aperture radar flown on a drone to image through clouds.</li>
+    <li>The team designed a 5.8 GHz radio-frequency front end for a synthetic aperture radar flown on a drone to image through clouds.</li>
     <li>My part is the low noise amplifier board: I chose the amplifier chip, drew the schematic and laid out the board in Altium Designer, and worked on the link budget.</li>
     <li>Co-author of the team's poster, "Radio-Frequency Front-End (RFFE) for Synthetic Aperture Radar (SAR) Operating at 5.8 GHz", presented at Purdue's 2026 Fall Undergraduate Research Expo on November 17, 2026.</li>
   </ul>

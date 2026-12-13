@@ -4,22 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kalman Filter Accelerator Chip, Purdue SoCET | Hsin Ya Lin</title>
-<meta name="description" content="A team chip that estimates 3D orientation with a hardware Kalman filter. I brought it up on an FPGA with a real IMU. Read the SPI bus by eye and watch the filter work.">
+<meta name="description" content="A team chip that estimates 3D orientation with a hardware Kalman filter, running on an FPGA with a real IMU. Read the SPI bus by eye and watch the filter work.">
 <link rel="canonical" href="https://joshua-hsinya-lin.github.io/projects/socet-soc/index.html">
 <meta property="og:title" content="Kalman Filter Accelerator Chip, Purdue SoCET">
-<meta property="og:description" content="A team chip that estimates 3D orientation with a hardware Kalman filter. I brought it up on an FPGA with a real IMU. Read the SPI bus by eye and watch the filter work.">
+<meta property="og:description" content="A team chip that estimates 3D orientation with a hardware Kalman filter, running on an FPGA with a real IMU. Read the SPI bus by eye and watch the filter work.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://joshua-hsinya-lin.github.io/projects/socet-soc/index.html">
 <meta property="og:image" content="https://joshua-hsinya-lin.github.io/profile.jpg">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Kalman Filter Accelerator Chip, Purdue SoCET">
-<meta name="twitter:description" content="A team chip that estimates 3D orientation with a hardware Kalman filter. I brought it up on an FPGA with a real IMU. Read the SPI bus by eye and watch the filter work.">
+<meta name="twitter:description" content="A team chip that estimates 3D orientation with a hardware Kalman filter, running on an FPGA with a real IMU. Read the SPI bus by eye and watch the filter work.">
 <meta name="twitter:image" content="https://joshua-hsinya-lin.github.io/profile.jpg">
 <link rel="stylesheet" href="../../shared/site.css">
 <script src="../../shared/site.js"></script>
 <style>
-.mine { border: 1px solid var(--accent); border-radius: 10px; padding: 0.7rem 0.9rem; background: var(--bg2); max-width: 68ch; }
-.mine b { color: var(--accent); }
 .watch { margin: 0.8rem 0 0; font-weight: 600; }
 </style>
 </head>
@@ -30,20 +28,18 @@
 <h1>A Kalman filter in hardware</h1>
 <div class="when">Fall 2026 · West Lafayette, Indiana</div>
 <p class="lede">Our team designed a chip that works out its own orientation in real time. It reads a six-axis IMU over SPI 833 times a second, runs a quaternion extended Kalman filter in 16-bit fixed point hardware on every sample, and streams the orientation over UART to a laptop that draws it live. It is our block on a shared chip that carries other teams' designs too, configured at boot by that chip's management core over Wishbone, with UART as the backup.</p>
-<div class="mine"><b>My part: bringing the system up.</b> I wired the FPGA, the IMU, a Raspberry Pi Pico and the oscilloscope into one test bench, wrote the Pico firmware and the MATLAB viewer, decoded the SPI traffic byte by byte, and got the whole system running on the FPGA, first with a simulated sensor and then with the real one, the attitude on screen following the board as it turns. In the filter itself I designed the calculation state machine, the Newton-Raphson reciprocal unit, the scaling unit and the address generator, and wrote most of the filter's testbenches up to the chip level. As a team we took the design through synthesis and place and route to a finished layout. Whether the shared chip is fabricated is decided later.</div>
 <p class="watch">Watch it run on the bench: <a href="https://www.youtube.com/watch?v=ttw4a-oHZjs" target="_blank" rel="noopener">the full demo on YouTube</a>, or <a href="https://www.youtube.com/shorts/pqVBMKAssAI" target="_blank" rel="noopener">the short version</a>.</p>
 <div class="tags"><span>Hardware bring-up</span><span>FPGA</span><span>Kalman filter</span><span>SPI</span><span>Oscilloscope</span><span>SystemVerilog</span><span>Fixed point</span><span>MATLAB</span></div>
 <p class="src kinds"><span class="kind model">Simulation</span> the fixed point chart is computed from the chip's number format and sample rate, and the pass schedule is drawn from the RTL. <span class="kind illustrative">Illustrative</span> the Kalman demo's noise, gains and thresholds are typical values, not the chip's. The bench results are what the system did on the FPGA; nothing has run on silicon.</p>
 <figure>
   <img src="layout.webp" alt="Layout of our block rendered from its GDSII file: a dense square of standard cell rows and metal routing in purple, blue and yellow, with power straps running top to bottom" width="1200" height="1145" loading="lazy">
-  <figcaption>The finished layout of our block, rendered from the team's GDSII file. Team work; whether it is fabricated is decided later.</figcaption>
+  <figcaption>The finished layout of our block, rendered from the team's GDSII file.</figcaption>
 </figure>
 
 <section class="sub" id="bench">
 <h2>Bringing it up on the bench</h2>
-<p>The design ran on an FPGA long before any layout existed, and that bench is where I spent the end of the semester. The FPGA stood in for the chip. A Raspberry Pi Pico ran my firmware as a USB to UART bridge to the laptop and as a fake IMU that plays back scripted motion with a known true attitude, so the filter's output could be scored against the truth before a real sensor was involved. MATLAB on the laptop drew the live quaternion as a 3D model and logged every run, and the oscilloscope's protocol decoder and logic analyzer read the SPI bus byte by byte next to the clock and interrupt waveforms.</p>
-<p>The hardest bug had the simplest symptom: after the FPGA configured the real sensor, the sensor read back wrong values. I changed one thing at a time. Reading the configuration registers back over the bus showed what had actually landed. Running the Pico as a second, known good SPI master separated the sensor and the wiring from the FPGA. The sensor keeps its registers while it is powered, so a good read after the Pico had configured it proved nothing about the FPGA, and power cycling it and letting only the FPGA configure it isolated the FPGA's path. The cause was in the SPI sequencer: a data ready pulse always took the bus ahead of a pending configuration write, so a sensor that was already streaming could starve the writes. The fix gives configuration writes priority and starts a read only when the filter is ready for one, and I lowered the SPI clock as well. After that the FPGA alone configured the real sensor and streamed live orientation, and the attitude on screen followed the board through yaw, pitch and roll, which is what <a href="https://www.youtube.com/watch?v=ttw4a-oHZjs" target="_blank" rel="noopener">the demo video</a> shows.</p>
-<p>What the bench does not hide: the estimate drifts over time, and the system still drops out now and then. After testing every factor back and forth, I suspect the IMU is one root cause. The semester allowed a working system, not a full account of where every disruption comes from.</p>
+<p>The design ran on an FPGA long before any layout existed, with the FPGA standing in for the chip. A Raspberry Pi Pico served as a USB to UART bridge to the laptop and as a fake IMU that plays back scripted motion with a known true attitude, so the filter's output could be scored against the truth before a real sensor was involved. MATLAB on the laptop drew the live quaternion as a 3D model and logged every run, and the oscilloscope's protocol decoder and logic analyzer read the SPI bus byte by byte next to the clock and interrupt waveforms.</p>
+<p>The hardest bug had the simplest symptom: after the FPGA configured the real sensor, the sensor read back wrong values. The cause was in the SPI sequencer: a data ready pulse always took the bus ahead of a pending configuration write, so a sensor that was already streaming could starve the writes. The fix gives configuration writes priority and starts a read only when the filter is ready for one, with a lower SPI clock as well. After that the FPGA alone configured the real sensor and streamed live orientation, and the attitude on screen followed the board through yaw, pitch and roll, which is what <a href="https://www.youtube.com/watch?v=ttw4a-oHZjs" target="_blank" rel="noopener">the demo video</a> shows.</p>
 </section>
 
 <section class="sub" id="spi">
@@ -55,7 +51,6 @@
   <div class="controls" id="spictl"></div>
   <p class="hint" id="spinote"></p>
 </div>
-<p>The thread back to the satellite work is direct. Last summer the firmware read a nine-axis IMU over I2C and ran quaternion attitude control in C on a microcontroller, and I verified the actuator protocol by decoding bytes on the wire. This bench was the same kind of testing on an FPGA, where the filter finishes each sample long before the next one arrives.</p>
 </section>
 
 <section class="sub" id="kf">
@@ -73,7 +68,7 @@
 
 <section class="sub" id="passes">
 <h2>One filter step, pass by pass</h2>
-<p>Every sample runs the same fixed sequence: predict the quaternion from the gyro, predict the covariance, build the measurement model and the residual from the accelerometer, form S = H P Hᵀ + R, invert S, compute the gain, update the quaternion and the covariance, and normalize the quaternion. The calculation state machine I designed steps through that sequence as a table of passes. Each pass streams four elements out of a register file with two read ports and one write port, through one multiply accumulate lane and one adder, one element per cycle, reading the next element while it writes the last. The address generator, also mine, turns each pass and step into register file addresses.</p>
+<p>Every sample runs the same fixed sequence: predict the quaternion from the gyro, predict the covariance, build the measurement model and the residual from the accelerometer, form S = H P Hᵀ + R, invert S, compute the gain, update the quaternion and the covariance, and normalize the quaternion. A calculation state machine steps through that sequence as a table of passes. Each pass streams four elements out of a register file with two read ports and one write port, through one multiply accumulate lane and one adder, one element per cycle, reading the next element while it writes the last. An address generator turns each pass and step into register file addresses.</p>
 <div class="panel">
   <canvas id="pcv" aria-label="Pass schedule of the calculation state machine"></canvas>
   <div class="btnrow" id="prow"></div>
@@ -93,7 +88,7 @@
   <div id="gqro"></div>
   <p class="hint">First order arithmetic from the format and the sample rate, one axis. Slide the rate and the green line jumps in steps: those are the only rates a 16-bit quaternion can advance at.</p>
 </div>
-<p>Early on, the gyro conversion truncated, so slow rotations and negative ones came out as zero and the attitude never moved. I reformatted the conversion so nothing truncates to zero, and rounding the raw product halves the dead band. Below that, a slow enough turn still rounds away every sample. The real fixes were a different format for the conversion rate or a 32 by 32 multiplier, both large RTL changes late in the semester, so I laid out the tradeoff for the team and we kept the current scaling. Next time the number format is the decision I would spend more time on.</p>
+<p>The first gyro conversion truncated, so slow rotations and negative ones came out as zero and the attitude never moved. Reformatting the conversion so nothing truncates to zero fixed that, and rounding the raw product halves the dead band. A slow enough turn still rounds away every sample. The real fixes are a different format for the conversion rate or a 32 by 32 multiplier, both large RTL changes, so the design keeps the current scaling.</p>
 </section>
 
 <section class="sub" id="chip">
@@ -101,13 +96,13 @@
 <div class="panel">
   <canvas id="chipcv" aria-label="Block diagram of the chip"></canvas>
 </div>
-<p>Our block shares one chip with other teams, so area was the constraint every module answered to. I moved the Newton-Raphson unit's multiplies onto the shared multiply accumulate lane, kept the address generator to the smallest register file it needed, and synthesized every filter module separately to find where the area went; the register file was the largest. At boot the shared chip's management core configures the block over Wishbone, with a UART receive path as the backup. From then on the block runs by itself: the SPI controller configures the sensor and reads a sample on every data ready pulse, the filter runs, and the UART streams the quaternion out.</p>
+<p>Our block shares one chip with other teams, so area was the constraint every module answered to: the Newton-Raphson unit shares the multiply lane, the address generator is sized to the smallest register file the filter needs, and synthesizing each filter module separately showed the register file was the largest. At boot the shared chip's management core configures the block over Wishbone, with a UART receive path as the backup. From then on the block runs by itself: the SPI controller configures the sensor and reads a sample on every data ready pulse, the filter runs, and the UART streams the quaternion out.</p>
 <p>Two choices shaped the rest. We picked an extended Kalman filter over an unscented one, because the unscented filter needs matrix square roots and a fallback when the covariance goes negative, more math and more cells, while the extended filter fit the timeline and its Jacobian can be verified. And the sensor is a six-axis part rather than a nine-axis one: its noise is documented, which makes synthetic test data tractable, one device keeps the SPI controller to a single peripheral, and a magnetometer can come later. It samples at 833 Hz, the datasheet rate closest to 1 kHz.</p>
 </section>
 
 <section class="sub" id="status">
 <h2>Where it stands</h2>
-<p>Working on the FPGA: the system configures the real sensor, filters every sample and streams an orientation that follows the board, and it also runs against the Pico's fake IMU with a known true attitude. Verified in simulation from each module up to the chip level testbench. As a team we hardened our block into a finished layout that passed its design rule and layout versus schematic checks, and placed it in the shared chip beside the other teams' designs. Whether that chip is fabricated is decided later, so nothing here has run on silicon. Known limits: the estimate drifts over time, and the bench still drops out now and then.</p>
+<p>Working on the FPGA: the system configures the real sensor, filters every sample and streams an orientation that follows the board, and it also runs against the Pico's fake IMU with a known true attitude. Verified in simulation from each module up to the chip level testbench. As a team we hardened our block into a finished layout that passed its design rule and layout versus schematic checks, and placed it in the shared chip beside the other teams' designs. Whether that chip is fabricated is decided later, so nothing here has run on silicon. Known limits: the estimate drifts over time, and the bench still drops out now and then, with the IMU one suspected cause.</p>
 <div class="stats">
   <div class="stat"><b>833 Hz</b><span>sensor samples, each one filtered on chip</span></div>
   <div class="stat"><b>Q2.14</b><span>16-bit fixed point: 2 integer bits, 14 fraction</span></div>
@@ -475,7 +470,7 @@
     box(cfg[0], cfg[1], cfg[2], cfg[3], small ? 'config' : 'config router', 'boot setup');
     box(uart[0], uart[1], uart[2], uart[3], 'UART', 'out, and backup in');
     box(spi[0], spi[1], spi[2], spi[3], small ? 'SPI' : 'SPI controller', 'sequencer, shift');
-    box(kf[0], kf[1], kf[2], kf[3], small ? 'KF core' : 'Kalman filter', 'my modules inside', C.amber, '#2a2410');
+    box(kf[0], kf[1], kf[2], kf[3], small ? 'KF core' : 'Kalman filter', 'quaternion EKF', C.amber, '#2a2410');
     box(imu[0], imu[1], imu[2], imu[3], 'IMU', '6 axis', C.cyan);
     box(lap[0], lap[1], lap[2], lap[3], 'laptop', 'MATLAB viewer');
   }
